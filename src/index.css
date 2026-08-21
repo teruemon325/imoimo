@@ -1,0 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "M PLUS Rounded 1c", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: #fff9f0;
+}
+
+.kawaii-shadow {
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.05);
+}
+
+.kawaii-border {
+  border: 4px solid #fff;
+}
