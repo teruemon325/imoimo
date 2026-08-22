@@ -1,11 +1,9 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
- * 100% Original, Royalty-Free Audio Synthesis Engine
- * All music and sound effects are mathematically generated in real-time
- * using the browser's standard Web Audio API oscillators and envelopes.
- * There are NO copyrighted third-party audio files or samples used.
+ *
+ * Procedurally generated audio. No external audio files or samples are used.
+ * Music and sound effects are generated programmatically in real time.
  */
 
 import { GoogleGenAI, Modality } from "@google/genai";
@@ -356,7 +354,7 @@ class SoundManager {
 
   /**
    * Continuous background music scheduler
-   * 100% synthesized in Web Audio API. 0 external samples or copyright.
+   * Audio is synthesized with the Web Audio API. No external samples are used.
    */
   public startBGM() {
     if (this.bgmPlaying) return;
