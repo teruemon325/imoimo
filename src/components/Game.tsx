@@ -2,10 +2,6 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { soundManager } from '../services/soundService';
 import { Volume2, VolumeX } from 'lucide-react';
 
-interface GameProps {
-  characterImageUrl?: string;
-}
-
 type PotatoType = 'JAGA' | 'SATSUMA' | 'SATO' | 'NAGA' | 'DIRT';
 
 const POTATO_TYPES: PotatoType[] = ['JAGA', 'SATSUMA', 'SATO', 'NAGA'];
@@ -83,7 +79,7 @@ const PotatoIcon: React.FC<{ type: PotatoType; size?: number }> = ({ type, size 
   );
 };
 
-const PotatoPuyo: React.FC<GameProps> = () => {
+const PotatoPuzzle: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [gameState, setGameState] = useState<'START' | 'PLAYING' | 'CLEARING' | 'DROPPING' | 'GAMEOVER'>('START');
   const [score, setScore] = useState(0);
@@ -711,4 +707,4 @@ const PotatoPuyo: React.FC<GameProps> = () => {
   );
 };
 
-export default PotatoPuyo;
+export default PotatoPuzzle;

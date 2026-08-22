@@ -6,8 +6,6 @@
  * Music and sound effects are generated programmatically in real time.
  */
 
-import { GoogleGenAI, Modality } from "@google/genai";
-
 // Musical note frequencies (Hz) for composition
 const NOTE = {
   C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
@@ -18,7 +16,7 @@ const NOTE = {
 };
 
 // Original 16-bar cute, cheerful children's toy-town melody
-// Composed directly for "いもいも" (Potato Puyo)
+// Composed directly for "いもいも" (potato puzzle game)
 const MELODY: { note: number; dur: number }[] = [
   // Measure 1 - 4: Cheerful bouncy intro
   { note: NOTE.E5, dur: 0.5 }, { note: NOTE.G5, dur: 0.5 }, { note: NOTE.A5, dur: 0.5 }, { note: NOTE.G5, dur: 0.5 },
@@ -79,13 +77,6 @@ class SoundManager {
   private melodyIndex: number = 0;
   private nextBassTime: number = 0;
   private bassIndex: number = 0;
-  private ai: any = null;
-
-  constructor() {
-    if (typeof process !== 'undefined' && process.env.GEMINI_API_KEY) {
-      this.ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    }
-  }
 
   private initCtx() {
     if (!this.ctx) {
@@ -256,8 +247,6 @@ class SoundManager {
       osc.start(startTime);
       osc.stop(startTime + d);
     });
-
-    this.speak("おしまい！またあそぼうね！");
   }
 
   /**
@@ -292,8 +281,6 @@ class SoundManager {
       osc.start(startTime);
       osc.stop(startTime + d);
     });
-
-    this.speak("いもいも！スタート！");
   }
 
   /**
@@ -417,53 +404,6 @@ class SoundManager {
     if (this.scheduleTimer !== null) {
       clearTimeout(this.scheduleTimer);
       this.scheduleTimer = null;
-    }
-  }
-
-  /**
-   * Speak friendly AI voice clip via Gemini TTS if API key is present
-   */
-  private async speak(text: string) {
-    if (this.isMuted || !this.ai) return;
-    try {
-      const response = await this.ai.models.generateContent({
-        model: "gemini-2.5-flash-preview-tts",
-        contents: [{ parts: [{ text: `Say cheerfully and cutely in Japanese: ${text}` }] }],
-        config: {
-          responseModalities: [Modality.AUDIO],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: 'Kore' },
-            },
-          },
-        },
-      });
-
-      const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-      if (base64Audio) {
-        const binaryString = atob(base64Audio);
-        const len = binaryString.length;
-        const bytes = new Int16Array(len / 2);
-        for (let i = 0; i < len; i += 2) {
-          bytes[i / 2] = binaryString.charCodeAt(i) | (binaryString.charCodeAt(i + 1) << 8);
-        }
-
-        this.initCtx();
-        if (!this.ctx || !this.masterGain) return;
-
-        const audioBuffer = this.ctx.createBuffer(1, bytes.length, 24000);
-        const channelData = audioBuffer.getChannelData(0);
-        for (let i = 0; i < bytes.length; i++) {
-          channelData[i] = bytes[i] / 32768;
-        }
-
-        const source = this.ctx.createBufferSource();
-        source.buffer = audioBuffer;
-        source.connect(this.masterGain);
-        source.start();
-      }
-    } catch {
-      // Voice synthesis is optional; non-blocking fallback
     }
   }
 }
