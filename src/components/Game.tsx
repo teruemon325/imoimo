@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { soundManager } from '../services/soundService';
+import { getRank, type Rank } from '../game/ranks';
 import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy, House } from 'lucide-react';
 
 type PotatoType = 'JAGA' | 'SATSUMA' | 'SATO' | 'NAGA' | 'DIRT';
@@ -102,8 +103,14 @@ const PotatoPuzzle: React.FC = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [gameState, setGameState] = useState<'START' | 'PLAYING' | 'CLEARING' | 'DROPPING' | 'GAMEOVER'>('START');
   const [score, setScore] = useState(0);
+  const rank = getRank(score);
+  const previousRankRef = useRef(rank.minScore);
+  const [promotion, setPromotion] = useState<Rank | null>(null);
   const [highScore, setHighScore] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
+  const promotionText = promotion && !isPaused && gameState !== 'START' && gameState !== 'GAMEOVER'
+    ? `${promotion.name}になったよ！`
+    : null;
   const [nextPiece, setNextPiece] = useState<{ type1: PotatoType; type2: PotatoType }>(generateRandomPiece());
 
   const gridRef = useRef<(PotatoType | null)[][]>(
@@ -127,6 +134,8 @@ const PotatoPuzzle: React.FC = () => {
   }
 
   const resetGame = () => {
+    setPromotion(null);
+    previousRankRef.current = 0;
     currentPieceRef.current = null;
     gridRef.current = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
     setScore(0);
@@ -569,6 +578,18 @@ const PotatoPuzzle: React.FC = () => {
   }, [gameState, score, isPaused]);
 
   useEffect(() => {
+    if (rank.minScore > previousRankRef.current) setPromotion(rank);
+    else if (rank.minScore < previousRankRef.current) setPromotion(null);
+    previousRankRef.current = rank.minScore;
+  }, [rank]);
+
+  useEffect(() => {
+    if (!promotion || isPaused) return;
+    const timeout = window.setTimeout(() => setPromotion(null), 2400);
+    return () => window.clearTimeout(timeout);
+  }, [promotion, isPaused]);
+
+  useEffect(() => {
     if (score > highScore) setHighScore(score);
   }, [score, highScore]);
 
@@ -627,6 +648,11 @@ const PotatoPuzzle: React.FC = () => {
         <header className="game-header">
           <div className="game-brand">
             <span><Sprout size={15} aria-hidden="true" /> いもいも</span>
+            <span className={`current-rank${promotionText ? ' current-rank-promoted' : ''}`} role="group" aria-label={`称号：${rank.name}`}>
+              <Trophy size={12} aria-hidden="true" />
+              <span className={promotionText ? 'rank-up-notice' : undefined} aria-hidden="true">{promotionText ?? rank.name}</span>
+            </span>
+            <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{promotionText}</span>
           </div>
           <div className="game-stats">
             <div className="stat-card">
@@ -711,7 +737,8 @@ const PotatoPuzzle: React.FC = () => {
             <div className="game-overlay finish-overlay">
               <Trophy size={28} className="finish-trophy" aria-hidden="true" />
               <h2 className="finish-title">おしまい！</h2>
-              <p className="finish-label">こんかいの しゅうかく</p>
+              <p className="finish-label">こんかいの称号</p>
+              <p className="finish-rank">{rank.name}</p>
               <p className="finish-score">{score}<span>てん</span></p>
               <button onClick={handleStart} className="start-button">もういっかい！</button>
             </div>
