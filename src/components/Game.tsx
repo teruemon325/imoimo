@@ -684,7 +684,7 @@ const PotatoPuzzle: React.FC = () => {
                 <PotatoIcon type="SATO" size={56} />
               </div>
               <h1 className="welcome-title">いもいも</h1>
-              <p className="welcome-copy">ころころ、つなげて。<br />4つそろうと、うれしいね。</p>
+              <p className="welcome-copy">4つつなげて、<br />おいもをしゅうかく！</p>
               <button ref={startButtonRef} onClick={handleStart} className="start-button">
                 <Play size={16} fill="currentColor" aria-hidden="true" /> スタート！
               </button>
