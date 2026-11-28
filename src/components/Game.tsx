@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { soundManager } from '../services/soundService';
 import { Volume2, VolumeX } from 'lucide-react';
 
@@ -107,20 +107,21 @@ const PotatoPuzzle: React.FC = () => {
     };
   }
 
-  const initGame = useCallback(() => {
+  const initGame = () => {
     gridRef.current = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
     setScore(0);
+    frameCountRef.current = 0;
     comboRef.current = 0;
     dropIntervalRef.current = 60;
     totalFramesRef.current = 0;
     dirtFramesRef.current = 0;
     spawnPiece();
-  }, []);
+  };
 
   const spawnPiece = () => {
     const p = {
       x: 2,
-      y: 0,
+      y: 1,
       rotation: 0 as const,
       type1: nextPiece.type1,
       type2: nextPiece.type2,
@@ -337,6 +338,9 @@ const PotatoPuzzle: React.FC = () => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (gameState !== 'PLAYING') return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
       if (e.code === 'ArrowLeft') moveLeft();
       if (e.code === 'ArrowRight') moveRight();
       if (e.code === 'ArrowDown') drop();
@@ -435,10 +439,10 @@ const PotatoPuzzle: React.FC = () => {
       ctx.restore();
     };
 
-    const update = () => {
+    const update = (elapsedFrames: number) => {
       if (gameState === 'PLAYING') {
-        totalFramesRef.current++;
-        dirtFramesRef.current++;
+        totalFramesRef.current += elapsedFrames;
+        dirtFramesRef.current += elapsedFrames;
 
         // Add dirt row every DIRT_INTERVAL
         if (dirtFramesRef.current >= DIRT_INTERVAL) {
@@ -454,10 +458,10 @@ const PotatoPuzzle: React.FC = () => {
         const newInterval = Math.max(10, 60 - scoreBonus - timeBonus);
         dropIntervalRef.current = newInterval;
 
-        frameCountRef.current++;
+        frameCountRef.current += elapsedFrames;
         if (frameCountRef.current >= dropIntervalRef.current) {
           drop();
-          frameCountRef.current = 0;
+          frameCountRef.current -= dropIntervalRef.current;
         }
       } else if (gameState === 'DROPPING') {
         const changed = applyGravity();
@@ -517,13 +521,17 @@ const PotatoPuzzle: React.FC = () => {
       }
     };
 
-    const loop = () => {
-      update();
+    let previousTime: number | null = null;
+    const loop = (time: number) => {
+      // Normalize to 60 Hz and avoid a sudden jump after a background-tab pause.
+      const elapsedFrames = previousTime === null ? 0 : Math.min(time - previousTime, 100) / (1000 / 60);
+      previousTime = time;
+      update(elapsedFrames);
       draw();
       animationFrameId = requestAnimationFrame(loop);
     };
 
-    loop();
+    animationFrameId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animationFrameId);
   }, [gameState, score]);
 
@@ -545,6 +553,8 @@ const PotatoPuzzle: React.FC = () => {
       soundManager.stopBGM();
     }
   }, [gameState]);
+
+  useEffect(() => () => soundManager.stopBGM(), []);
 
   const toggleMute = () => {
     setIsMuted(prev => !prev);
@@ -635,7 +645,8 @@ const PotatoPuzzle: React.FC = () => {
         <div className="mt-4 grid grid-cols-3 gap-3 w-full max-w-[300px] mb-2 relative z-20">
           <div />
           <button 
-            onPointerDown={(e) => { e.preventDefault(); rotate(); }}
+            aria-label="まわす"
+            onClick={rotate}
             className="h-16 bg-white rounded-2xl shadow-[0_4px_0_#eee] border-2 border-pink-100 flex items-center justify-center active:translate-y-1 active:shadow-none transition-all"
           >
             <span className="text-3xl text-pink-400">↻</span>
@@ -643,19 +654,22 @@ const PotatoPuzzle: React.FC = () => {
           <div />
           
           <button 
-            onPointerDown={(e) => { e.preventDefault(); moveLeft(); }}
+            aria-label="ひだり"
+            onClick={moveLeft}
             className="h-16 bg-white rounded-2xl shadow-[0_4px_0_#eee] border-2 border-pink-100 flex items-center justify-center active:translate-y-1 active:shadow-none transition-all"
           >
             <span className="text-3xl text-pink-400">←</span>
           </button>
           <button 
-            onPointerDown={(e) => { e.preventDefault(); drop(); }}
+            aria-label="おとす"
+            onClick={drop}
             className="h-16 bg-white rounded-2xl shadow-[0_4px_0_#eee] border-2 border-pink-100 flex items-center justify-center active:translate-y-1 active:shadow-none transition-all"
           >
             <span className="text-3xl text-pink-400">↓</span>
           </button>
           <button 
-            onPointerDown={(e) => { e.preventDefault(); moveRight(); }}
+            aria-label="みぎ"
+            onClick={moveRight}
             className="h-16 bg-white rounded-2xl shadow-[0_4px_0_#eee] border-2 border-pink-100 flex items-center justify-center active:translate-y-1 active:shadow-none transition-all"
           >
             <span className="text-3xl text-pink-400">→</span>
