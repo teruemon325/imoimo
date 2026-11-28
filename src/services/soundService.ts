@@ -401,6 +401,9 @@ class SoundManager {
 
   public stopBGM() {
     this.bgmPlaying = false;
+    // Silence notes already scheduled on this music bus as well as future notes.
+    this.bgmGain?.disconnect();
+    this.bgmGain = null;
     if (this.scheduleTimer !== null) {
       clearTimeout(this.scheduleTimer);
       this.scheduleTimer = null;

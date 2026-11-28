@@ -162,3 +162,24 @@ button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
   .game-header, .game-controls { grid-column: 2; }
   .game-controls { align-self: center; }
 }
+
+.pause-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 82px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #e2d5bf;
+  border-radius: 12px;
+  background: #fffdf7;
+  color: #806a53;
+  font-size: 11px;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+.pause-button:disabled { opacity: 0.45; }
+.pause-button svg { color: currentColor; }
+.pause-overlay { background: #fff8eaeb; backdrop-filter: blur(5px); }
+.pause-copy { margin-top: 14px; font-size: clamp(9px, 5cqw, 12px); line-height: 1.9; color: #94816c; }

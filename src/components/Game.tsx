@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { soundManager } from '../services/soundService';
-import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Trophy } from 'lucide-react';
+import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy } from 'lucide-react';
 
 type PotatoType = 'JAGA' | 'SATSUMA' | 'SATO' | 'NAGA' | 'DIRT';
 
@@ -97,6 +97,8 @@ const PotatoIcon: React.FC<{ type: PotatoType; size?: number }> = ({ type, size 
 
 const PotatoPuzzle: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pauseButtonRef = useRef<HTMLButtonElement>(null);
+  const [isPaused, setIsPaused] = useState(false);
   const [gameState, setGameState] = useState<'START' | 'PLAYING' | 'CLEARING' | 'DROPPING' | 'GAMEOVER'>('START');
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(0);
@@ -204,7 +206,7 @@ const PotatoPuzzle: React.FC = () => {
   };
 
   const moveLeft = () => {
-    if (!currentPieceRef.current || gameState !== 'PLAYING') return;
+    if (!currentPieceRef.current || gameState !== 'PLAYING' || isPaused) return;
     const next = { ...currentPieceRef.current, x: currentPieceRef.current.x - 1 };
     if (isValidMove(next)) {
       currentPieceRef.current = next;
@@ -213,7 +215,7 @@ const PotatoPuzzle: React.FC = () => {
   };
 
   const moveRight = () => {
-    if (!currentPieceRef.current || gameState !== 'PLAYING') return;
+    if (!currentPieceRef.current || gameState !== 'PLAYING' || isPaused) return;
     const next = { ...currentPieceRef.current, x: currentPieceRef.current.x + 1 };
     if (isValidMove(next)) {
       currentPieceRef.current = next;
@@ -222,7 +224,7 @@ const PotatoPuzzle: React.FC = () => {
   };
 
   const rotate = () => {
-    if (!currentPieceRef.current || gameState !== 'PLAYING') return;
+    if (!currentPieceRef.current || gameState !== 'PLAYING' || isPaused) return;
     const next = { ...currentPieceRef.current, rotation: ((currentPieceRef.current.rotation + 1) % 4) as Piece['rotation'] };
     if (isValidMove(next)) {
       currentPieceRef.current = next;
@@ -242,7 +244,7 @@ const PotatoPuzzle: React.FC = () => {
   };
 
   const drop = () => {
-    if (!currentPieceRef.current || gameState !== 'PLAYING') return;
+    if (!currentPieceRef.current || gameState !== 'PLAYING' || isPaused) return;
     const next = { ...currentPieceRef.current, y: currentPieceRef.current.y + 1 };
     if (isValidMove(next)) {
       currentPieceRef.current = next;
@@ -354,10 +356,17 @@ const PotatoPuzzle: React.FC = () => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (gameState === 'START' || gameState === 'GAMEOVER') return;
+      if (e.code === 'Escape' || e.code === 'KeyP') {
+        e.preventDefault();
+        if (!e.repeat) setIsPaused(paused => !paused);
+        return;
+      }
+      // Space should still activate focused pause/resume and sound buttons.
+      if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) {
         e.preventDefault();
       }
-      if (gameState !== 'PLAYING') return;
+      if (gameState !== 'PLAYING' || isPaused) return;
       if (e.code === 'ArrowLeft') moveLeft();
       if (e.code === 'ArrowRight') moveRight();
       if (e.code === 'ArrowDown') drop();
@@ -366,7 +375,7 @@ const PotatoPuzzle: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [gameState]);
+  }, [gameState, isPaused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -455,6 +464,7 @@ const PotatoPuzzle: React.FC = () => {
     };
 
     const update = (elapsedFrames: number) => {
+      if (isPaused) return;
       if (gameState === 'PLAYING') {
         totalFramesRef.current += elapsedFrames;
         dirtFramesRef.current += elapsedFrames;
@@ -545,12 +555,12 @@ const PotatoPuzzle: React.FC = () => {
       previousTime = time;
       update(elapsedFrames);
       draw();
-      animationFrameId = requestAnimationFrame(loop);
+      if (!isPaused) animationFrameId = requestAnimationFrame(loop);
     };
 
     animationFrameId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animationFrameId);
-  }, [gameState, score]);
+  }, [gameState, score, isPaused]);
 
   useEffect(() => {
     if (score > highScore) setHighScore(score);
@@ -561,15 +571,15 @@ const PotatoPuzzle: React.FC = () => {
   }, [isMuted]);
 
   useEffect(() => {
-    if (gameState === 'PLAYING') {
-      soundManager.startBGM();
-    } else if (gameState === 'GAMEOVER') {
+    if (gameState === 'GAMEOVER') {
+      soundManager.stopBGM();
       soundManager.playGameOver();
+    } else if (isPaused || gameState === 'START') {
       soundManager.stopBGM();
-    } else if (gameState === 'START') {
-      soundManager.stopBGM();
+    } else {
+      soundManager.startBGM();
     }
-  }, [gameState]);
+  }, [gameState, isPaused]);
 
   useEffect(() => () => soundManager.stopBGM(), []);
 
@@ -578,9 +588,15 @@ const PotatoPuzzle: React.FC = () => {
   };
 
   const handleStart = () => {
+    setIsPaused(false);
     soundManager.playStart();
     initGame();
     setGameState('PLAYING');
+  };
+
+  const resumeGame = () => {
+    setIsPaused(false);
+    pauseButtonRef.current?.focus();
   };
 
   return (
@@ -592,7 +608,20 @@ const PotatoPuzzle: React.FC = () => {
         
         {/* Header Info - Always visible */}
         <header className="game-header">
-          <div className="game-brand"><span><Sprout size={15} aria-hidden="true" /> いもいも</span><span>つなげて、ほっこり。</span></div>
+          <div className="game-brand">
+            <span><Sprout size={15} aria-hidden="true" /> いもいも</span>
+            <button
+              ref={pauseButtonRef}
+              type="button"
+              className="pause-button"
+              disabled={gameState === 'START' || gameState === 'GAMEOVER'}
+              aria-label={isPaused ? '再開' : '一時停止'}
+              onClick={() => isPaused ? resumeGame() : setIsPaused(true)}
+            >
+              {isPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+              {isPaused ? '再開' : '一時停止'}
+            </button>
+          </div>
           <div className="game-stats">
           <div className="stat-card">
             <span className="stat-label">つぎ</span>
@@ -644,6 +673,17 @@ const PotatoPuzzle: React.FC = () => {
             </div>
           )}
 
+          {isPaused && (
+            <section className="game-overlay pause-overlay" aria-labelledby="pause-title">
+              <Pause size={28} className="finish-trophy" aria-hidden="true" />
+              <h2 id="pause-title" className="finish-title">ひとやすみ</h2>
+              <p className="pause-copy">準備ができたら、<br />つづけよう。</p>
+              <button type="button" onClick={resumeGame} className="start-button" autoFocus>
+                <Play size={16} fill="currentColor" aria-hidden="true" /> つづける
+              </button>
+            </section>
+          )}
+
           {gameState === 'GAMEOVER' && (
             <div className="game-overlay finish-overlay">
               <Trophy size={28} className="finish-trophy" aria-hidden="true" />
@@ -667,7 +707,7 @@ const PotatoPuzzle: React.FC = () => {
               type="button"
               aria-label={label}
               onClick={action}
-              disabled={gameState !== 'PLAYING'}
+              disabled={gameState !== 'PLAYING' || isPaused}
               className={`game-control ${label === 'まわす' ? 'game-control-rotate' : ''}`}
             >
               <Icon size={26} strokeWidth={2} aria-hidden="true" />
@@ -709,6 +749,7 @@ const PotatoPuzzle: React.FC = () => {
               <p>← → : うごかす</p>
               <p>↓ : はやく おとす</p>
               <p>↑ / スペース : まわす</p>
+              <p>P / Esc : 一時停止・再開</p>
             </div>
           </div>
           <div className="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
