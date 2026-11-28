@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { soundManager } from '../services/soundService';
 import { getRank, type Rank } from '../game/ranks';
+import { raiseSoilRow, settleGrid } from '../game/board';
 import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy, House } from 'lucide-react';
 
 type PotatoType = 'JAGA' | 'SATSUMA' | 'SATO' | 'NAGA' | 'DIRT';
@@ -171,33 +172,25 @@ const PotatoPuzzle: React.FC = () => {
     setGameState('PLAYING');
   };
 
-  const addDirtRow = () => {
-    // Check if top row has any blocks (Game Over if we shift up)
-    if (gridRef.current[0].some(cell => cell !== null)) {
-      setGameState('GAMEOVER');
-      return;
-    }
-
-    // Shift everything up
-    for (let y = 0; y < GRID_ROWS - 1; y++) {
-      gridRef.current[y] = [...gridRef.current[y + 1]];
-    }
-
-    // Add new dirt row at bottom with one gap
+  const addDirtRow = (): boolean => {
     const gapIndex = Math.floor(Math.random() * GRID_COLS);
-    gridRef.current[GRID_ROWS - 1] = Array(GRID_COLS).fill('DIRT');
-    gridRef.current[GRID_ROWS - 1][gapIndex] = null;
-
-    // If current piece exists, shift it up too if possible, or just let it be
-    if (currentPieceRef.current) {
-      currentPieceRef.current.y--;
-      if (currentPieceRef.current.y < 0) {
-        // If piece is pushed out, it's game over or we just lock it
-        setGameState('GAMEOVER');
-      }
+    if (!raiseSoilRow(gridRef.current, 'DIRT', gapIndex)) {
+      setGameState('GAMEOVER');
+      return false;
     }
-    
-    soundManager.playLock(); // Reuse lock sound for dirt rising
+
+    // Keep falling on schedule. Lift the active pair only if the raised stack hits it.
+    const piece = currentPieceRef.current;
+    if (piece && !isValidMove(piece)) {
+      const lifted = { ...piece, y: piece.y - 1 };
+      if (!isValidMove(lifted)) {
+        setGameState('GAMEOVER');
+        return false;
+      }
+      currentPieceRef.current = lifted;
+    }
+    soundManager.playLock();
+    return true;
   };
 
   const getPiecePositions = (p: Piece) => {
@@ -285,23 +278,7 @@ const PotatoPuzzle: React.FC = () => {
     setGameState('DROPPING');
   };
 
-  const applyGravity = () => {
-    let changed = false;
-    for (let x = 0; x < GRID_COLS; x++) {
-      for (let y = GRID_ROWS - 2; y >= 0; y--) {
-        if (gridRef.current[y][x] && !gridRef.current[y + 1][x]) {
-          let targetY = y + 1;
-          while (targetY + 1 < GRID_ROWS && !gridRef.current[targetY + 1][x]) {
-            targetY++;
-          }
-          gridRef.current[targetY][x] = gridRef.current[y][x];
-          gridRef.current[y][x] = null;
-          changed = true;
-        }
-      }
-    }
-    return changed;
-  };
+  const applyGravity = () => settleGrid(gridRef.current);
 
   const findMatches = () => {
     const visited = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(false));
@@ -486,8 +463,8 @@ const PotatoPuzzle: React.FC = () => {
 
         // Add dirt row every DIRT_INTERVAL
         if (dirtFramesRef.current >= DIRT_INTERVAL) {
-          addDirtRow();
-          dirtFramesRef.current = 0;
+          if (!addDirtRow()) return;
+          dirtFramesRef.current -= DIRT_INTERVAL;
         }
 
         // Increase difficulty over time/score
