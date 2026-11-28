@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { soundManager } from '../services/soundService';
 import { RANKS, getRank, type Rank } from '../game/ranks';
 import { raiseSoilRow, settleGrid } from '../game/board';
+import { getDropIntervalFrames, INITIAL_DROP_INTERVAL } from '../game/speed';
 import { loadHighScore, saveHighScore, loadMuted, saveMuted } from '../game/preferences';
 import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy, House, ChevronDown } from 'lucide-react';
 
@@ -124,7 +125,7 @@ const PotatoPuzzle: React.FC = () => {
   const frameCountRef = useRef(0);
   const totalFramesRef = useRef(0);
   const dirtFramesRef = useRef(0);
-  const dropIntervalRef = useRef(60); // Frames per drop
+  const dropIntervalRef = useRef(INITIAL_DROP_INTERVAL); // Frames per drop
   const comboRef = useRef(0);
 
   const DIRT_INTERVAL = 1800; // 30 seconds at 60fps
@@ -144,7 +145,7 @@ const PotatoPuzzle: React.FC = () => {
     setScore(0);
     frameCountRef.current = 0;
     comboRef.current = 0;
-    dropIntervalRef.current = 60;
+    dropIntervalRef.current = INITIAL_DROP_INTERVAL;
     totalFramesRef.current = 0;
     dirtFramesRef.current = 0;
   };
@@ -469,13 +470,7 @@ const PotatoPuzzle: React.FC = () => {
           dirtFramesRef.current -= DIRT_INTERVAL;
         }
 
-        // Increase difficulty over time/score
-        // Every 500 points, decrease interval by 5 frames (min 10)
-        // Also every 30 seconds (1800 frames), decrease interval by 5 frames
-        const scoreBonus = Math.floor(score / 500) * 5;
-        const timeBonus = Math.floor(totalFramesRef.current / 1800) * 5;
-        const newInterval = Math.max(10, 60 - scoreBonus - timeBonus);
-        dropIntervalRef.current = newInterval;
+        dropIntervalRef.current = getDropIntervalFrames(totalFramesRef.current);
 
         frameCountRef.current += elapsedFrames;
         if (frameCountRef.current >= dropIntervalRef.current) {
