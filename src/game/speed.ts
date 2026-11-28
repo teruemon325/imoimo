@@ -1,5 +1,5 @@
 // Game time is measured in frames normalized to 60 Hz, excluding pauses.
-export const INITIAL_DROP_INTERVAL = 60;
+export const INITIAL_DROP_INTERVAL = 51; // 0.85 seconds per cell
 const INITIAL_PACE_FRAMES = 30 * 60;
 const MIN_DROP_INTERVAL = 15;
 const DROP_INTERVAL_REDUCTION_PER_MINUTE = 12;
