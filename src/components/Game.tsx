@@ -138,7 +138,7 @@ const PotatoPuzzle: React.FC = () => {
   const harvestNoticeFramesRef = useRef(0);
   const clearHoldFramesRef = useRef(0);
 
-  const DIRT_INTERVAL = 1800; // 30 seconds at 60fps
+  const DIRT_INTERVAL = 1200; // 20 seconds at 60fps
 
   function generateRandomPiece() {
     return {
