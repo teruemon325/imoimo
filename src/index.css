@@ -80,7 +80,7 @@ button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
   border-radius: 16px;
   box-shadow: 0 3px 0 #e5dccb55, inset 0 1px 0 white;
 }
-.stat-label { font-size: 11px; font-weight: 700; color: #95816b; letter-spacing: 0.08em; white-space: nowrap; }
+.stat-label { font-size: 11px; font-weight: 700; color: #776550; letter-spacing: 0.08em; white-space: nowrap; }
 .stat-content { display: flex; align-items: center; min-height: 26px; }
 .next-pieces { gap: 4px; }
 .score-value { color: var(--accent-ink); font-size: 22px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; animation: score-pop 220ms ease-out; }
@@ -109,20 +109,20 @@ button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
 
 .game-overlay { position: absolute; inset: 7px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 12px; }
 .start-overlay { background: linear-gradient(165deg, #fff9edee, #f5e9d8f5); }
-.welcome-kicker { display: flex; align-items: center; gap: 4px; font-size: clamp(7px, 4cqw, 10px); color: var(--accent); font-weight: 700; white-space: nowrap; }
+.welcome-kicker { display: flex; align-items: center; gap: 4px; font-size: clamp(7px, 4cqw, 10px); color: var(--accent-ink); font-weight: 700; white-space: nowrap; }
 .welcome-potatoes { display: flex; align-items: end; justify-content: center; width: 100%; margin: 18px 0 8px; }
 .welcome-potatoes svg { width: 31%; height: auto; flex-shrink: 0; }
 .welcome-potatoes svg:first-child { transform: rotate(-18deg) translateX(10px); }
 .welcome-potatoes svg:nth-child(2) { width: 40%; z-index: 1; transform: translateY(-8px); }
 .welcome-potatoes svg:last-child { transform: rotate(15deg) translateX(-10px); }
 .welcome-title { font-size: clamp(22px, 18cqw, 42px); line-height: 1.2; color: #8a604a; letter-spacing: 0.07em; font-weight: 900; text-shadow: 0 2px 0 #fffaf0; white-space: nowrap; }
-.welcome-copy { margin-top: 12px; font-size: clamp(8px, 4.8cqw, 12px); line-height: 1.9; color: #938069; white-space: nowrap; }
+.welcome-copy { margin-top: 12px; font-size: clamp(8px, 4.8cqw, 12px); line-height: 1.9; color: #776550; white-space: nowrap; }
 .start-button { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 22px; min-height: 44px; width: 100%; max-width: 170px; padding: 10px 4px; border-radius: 16px; background: #b47b68; color: #fffaf3; border: 1px solid #a16a58; box-shadow: 0 4px 0 #915d4c, inset 0 1px 0 #ffffff44; font-size: clamp(10px, 5.7cqw, 14px); font-weight: 900; transition: background 150ms, transform 150ms; white-space: nowrap; }
 .start-button:active { transform: translateY(3px); box-shadow: 0 1px 0 #915d4c; }
 .finish-overlay { background: #fff8eaf2; backdrop-filter: blur(5px); }
 .finish-trophy { color: #b79551; margin-bottom: 12px; }
 .finish-title { font-size: clamp(20px, 13cqw, 30px); color: var(--accent-ink); font-weight: 900; white-space: nowrap; }
-.finish-label { font-size: clamp(8px, 4.5cqw, 11px); color: #94816c; margin-top: 18px; }
+.finish-label { font-size: clamp(8px, 4.5cqw, 11px); color: #776550; margin-top: 18px; }
 .finish-score { font-size: clamp(30px, 20cqw, 48px); font-weight: 900; color: var(--accent-ink); }
 .finish-score span { font-size: 11px; margin-left: 4px; }
 
@@ -191,7 +191,7 @@ button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
 .pause-button:disabled { opacity: 0.45; }
 .pause-button svg { color: currentColor; }
 .pause-overlay { background: #fff8eaeb; backdrop-filter: blur(5px); }
-.pause-copy { margin-top: 14px; font-size: clamp(9px, 5cqw, 12px); line-height: 1.9; color: #94816c; }
+.pause-copy { margin-top: 14px; font-size: clamp(9px, 5cqw, 12px); line-height: 1.9; color: #776550; }
 
 .pause-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 170px; margin-top: 14px; }
 .pause-actions .start-button { margin-top: 0; }
@@ -258,7 +258,7 @@ button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
 .rank-guide-chevron { transition: transform 150ms; }
 .rank-guide[open] .rank-guide-chevron { transform: rotate(180deg); }
 .rank-guide-content { padding: 0 16px 16px; }
-.rank-guide-content > p { margin: 0 0 12px; color: #94816c; font-size: 12px; line-height: 1.8; }
+.rank-guide-content > p { margin: 0 0 12px; color: #776550; font-size: 12px; line-height: 1.8; }
 .rank-guide-list { margin: 0; padding: 0; list-style: none; }
 .rank-guide-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 12px; }
 .rank-guide-list li + li { border-top: 1px solid #eee6d7; }

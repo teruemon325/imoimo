@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { soundManager } from '../services/soundService';
 import { RANKS, getRank, type Rank } from '../game/ranks';
 import { raiseSoilRow, settleGrid } from '../game/board';
+import { loadHighScore, saveHighScore, loadMuted, saveMuted } from '../game/preferences';
 import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy, House, ChevronDown } from 'lucide-react';
 
 type PotatoType = 'JAGA' | 'SATSUMA' | 'SATO' | 'NAGA' | 'DIRT';
@@ -101,14 +102,15 @@ const PotatoPuzzle: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pauseButtonRef = useRef<HTMLButtonElement>(null);
   const startButtonRef = useRef<HTMLButtonElement>(null);
+  const scrollToGameRef = useRef(false);
   const [isPaused, setIsPaused] = useState(false);
   const [gameState, setGameState] = useState<'START' | 'PLAYING' | 'CLEARING' | 'DROPPING' | 'GAMEOVER'>('START');
   const [score, setScore] = useState(0);
   const rank = getRank(score);
   const previousRankRef = useRef(rank.minScore);
   const [promotion, setPromotion] = useState<Rank | null>(null);
-  const [highScore, setHighScore] = useState(0);
-  const [isMuted, setIsMuted] = useState(false);
+  const [highScore, setHighScore] = useState(() => loadHighScore());
+  const [isMuted, setIsMuted] = useState(() => loadMuted());
   const promotionText = promotion && !isPaused && gameState !== 'START' && gameState !== 'GAMEOVER'
     ? `${promotion.name}になったよ！`
     : null;
@@ -571,8 +573,45 @@ const PotatoPuzzle: React.FC = () => {
   }, [score, highScore]);
 
   useEffect(() => {
+    saveHighScore(highScore);
+  }, [highScore]);
+
+  useEffect(() => {
     soundManager.setMute(isMuted);
+    saveMuted(isMuted);
   }, [isMuted]);
+
+  useEffect(() => {
+    if (gameState === 'START' || gameState === 'GAMEOVER') return;
+    const pauseForInterruption = () => {
+      // Stop music synchronously before the browser suspends this page.
+      soundManager.stopBGM();
+      setIsPaused(true);
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') pauseForInterruption();
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) pauseForInterruption();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('blur', pauseForInterruption);
+    window.addEventListener('pagehide', pauseForInterruption);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('blur', pauseForInterruption);
+      window.removeEventListener('pagehide', pauseForInterruption);
+      window.removeEventListener('pageshow', onPageShow);
+    };
+  }, [gameState]);
+
+  useLayoutEffect(() => {
+    if (gameState === 'PLAYING' && scrollToGameRef.current) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      scrollToGameRef.current = false;
+    }
+  }, [gameState]);
 
   useEffect(() => {
     if (gameState === 'GAMEOVER') {
@@ -592,6 +631,7 @@ const PotatoPuzzle: React.FC = () => {
   };
 
   const handleStart = () => {
+    scrollToGameRef.current = true;
     setIsPaused(false);
     soundManager.playStart();
     initGame();
@@ -750,7 +790,7 @@ const PotatoPuzzle: React.FC = () => {
 
       <div className="game-details mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl px-2">
         <section aria-labelledby="game-rules-title" className="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
-          <h2 id="game-rules-title" className="block text-xs uppercase tracking-widest text-stone-400 font-bold mb-1">ルール</h2>
+          <h2 id="game-rules-title" className="block text-xs uppercase tracking-widest text-stone-600 font-bold mb-1">ルール</h2>
           <ul className="text-stone-700 text-sm leading-relaxed list-disc pl-5 space-y-2">
             <li>おなじ いもを 4つ いじょう つなげて けそう！</li>
             <li>れんさで つづけて けすと、もらえる とくてんが ふえるよ！</li>
@@ -759,7 +799,7 @@ const PotatoPuzzle: React.FC = () => {
           </ul>
         </section>
         <section aria-labelledby="game-instructions-title" className="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
-          <h2 id="game-instructions-title" className="block text-xs uppercase tracking-widest text-stone-400 font-bold mb-1">そうさ</h2>
+          <h2 id="game-instructions-title" className="block text-xs uppercase tracking-widest text-stone-600 font-bold mb-1">そうさ</h2>
           <div className="text-stone-700 text-sm space-y-1">
             <p>← → : うごかす</p>
             <p>↓ : はやく おとす</p>
@@ -772,7 +812,7 @@ const PotatoPuzzle: React.FC = () => {
             <h2 id="encyclopedia-title" className="text-xs font-black text-[color:var(--accent-ink)] uppercase tracking-widest">いも ずかん</h2>
             <div className="text-right">
               <span className="text-[10px] font-black text-[color:var(--accent-ink)] uppercase tracking-widest block">さいこう とくてん</span>
-              <span className="text-sm font-black text-stone-400">{highScore}</span>
+              <span className="text-sm font-black text-stone-600">{highScore}</span>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
