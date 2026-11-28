@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { soundManager } from '../services/soundService';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Trophy } from 'lucide-react';
 
 type PotatoType = 'JAGA' | 'SATSUMA' | 'SATO' | 'NAGA' | 'DIRT';
 
 const POTATO_TYPES: PotatoType[] = ['JAGA', 'SATSUMA', 'SATO', 'NAGA'];
 
 const COLORS: Record<PotatoType, string> = {
-  JAGA: '#E6B89C',    // Softer Brown
-  SATSUMA: '#9D4EDD', // Soft Purple
-  SATO: '#8D6E63',    // Warm Brown
-  NAGA: '#FFF3E0',    // Creamy Yellow
-  DIRT: '#5D4037',    // Earthy Brown
+  JAGA: '#E8BC7E',    // Softer Brown
+  SATSUMA: '#B67CAC', // Soft Purple
+  SATO: '#B4937C',    // Warm Brown
+  NAGA: '#F3DEAB',    // Creamy Yellow
+  DIRT: '#8D7357',    // Earthy Brown
 };
 
 const NAMES: Record<PotatoType, string> = {
@@ -62,6 +62,7 @@ const PotatoIcon: React.FC<{ type: PotatoType; size?: number }> = ({ type, size 
         <rect x="8" y="10" width="24" height="20" rx="8" fill={color} />
       )}
 
+      <ellipse cx="14" cy="15" rx="5" ry="2.5" fill="white" opacity="0.3" transform="rotate(-20 14 15)" />
       {/* Details/Spots */}
       <g opacity="0.3">
         {type === 'JAGA' && <><circle cx="12" cy="18" r="1" fill="black"/><circle cx="28" cy="26" r="1" fill="black"/></>}
@@ -72,6 +73,8 @@ const PotatoIcon: React.FC<{ type: PotatoType; size?: number }> = ({ type, size 
       {/* Face - The "Cute" part */}
       <circle cx="16" cy="20" r="1.5" fill="#333" />
       <circle cx="24" cy="20" r="1.5" fill="#333" />
+      <circle cx="15.6" cy="19.5" r="0.5" fill="white" />
+      <circle cx="23.6" cy="19.5" r="0.5" fill="white" />
       <path d="M18,23 Q20,25 22,23" fill="none" stroke="#333" strokeWidth="1" strokeLinecap="round" />
       <circle cx="13" cy="22" r="2" fill="#ff9999" opacity="0.4" />
       <circle cx="27" cy="22" r="2" fill="#ff9999" opacity="0.4" />
@@ -337,10 +340,11 @@ const PotatoPuzzle: React.FC = () => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (gameState !== 'PLAYING') return;
+      if (gameState === 'START' || gameState === 'GAMEOVER') return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) {
         e.preventDefault();
       }
+      if (gameState !== 'PLAYING') return;
       if (e.code === 'ArrowLeft') moveLeft();
       if (e.code === 'ArrowRight') moveRight();
       if (e.code === 'ArrowDown') drop();
@@ -356,6 +360,11 @@ const PotatoPuzzle: React.FC = () => {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    // Draw in logical cells while keeping the illustration crisp on Retina screens.
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = CANVAS_WIDTH * pixelRatio;
+    canvas.height = CANVAS_HEIGHT * pixelRatio;
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
     let animationFrameId: number;
 
@@ -368,7 +377,13 @@ const PotatoPuzzle: React.FC = () => {
       ctx.translate(px, py);
       
       // Base shape
-      ctx.fillStyle = color;
+      const shade = ctx.createLinearGradient(0, 7, 0, 37);
+      shade.addColorStop(0, color);
+      shade.addColorStop(1, { JAGA: '#CD985B', SATSUMA: '#95638F', SATO: '#937059', NAGA: '#DDC48C', DIRT: '#70583F' }[type]);
+      ctx.fillStyle = shade;
+      ctx.shadowColor = 'rgba(91, 65, 44, 0.18)';
+      ctx.shadowBlur = 3;
+      ctx.shadowOffsetY = 2;
       ctx.beginPath();
       if (type === 'JAGA') {
         ctx.ellipse(20, 22, 16, 14, 0, 0, Math.PI * 2);
@@ -383,6 +398,17 @@ const PotatoPuzzle: React.FC = () => {
         ctx.roundRect(4, 4, 32, 32, 4);
       }
       ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = 'rgba(95, 64, 42, 0.16)';
+      ctx.stroke();
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(14, 14, 6, 2.8, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
       if (type === 'DIRT') {
         // Add some texture to dirt
@@ -420,10 +446,13 @@ const PotatoPuzzle: React.FC = () => {
       }
 
       // Cute Face
-      ctx.fillStyle = '#333';
+      ctx.fillStyle = '#594535';
       // Eyes
       ctx.beginPath(); ctx.arc(16, 20, 1.5, 0, Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.arc(24, 20, 1.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath(); ctx.arc(15.6, 19.5, 0.5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(23.6, 19.5, 0.5, 0, Math.PI*2); ctx.fill();
       // Mouth
       ctx.strokeStyle = '#333';
       ctx.lineWidth = 1;
@@ -487,21 +516,23 @@ const PotatoPuzzle: React.FC = () => {
     const draw = () => {
       ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-      // Draw grid background
-      ctx.fillStyle = '#f0f0f0';
+      // A quiet linen-colored field keeps the characters easy to distinguish.
+      const field = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+      field.addColorStop(0, '#FBF6E9');
+      field.addColorStop(1, '#F1ECD9');
+      ctx.fillStyle = field;
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-      ctx.strokeStyle = '#ddd';
-      for (let x = 0; x <= GRID_COLS; x++) {
-        ctx.beginPath();
-        ctx.moveTo(x * CELL_SIZE, 0);
-        ctx.lineTo(x * CELL_SIZE, CANVAS_HEIGHT);
-        ctx.stroke();
-      }
-      for (let y = 0; y <= GRID_ROWS; y++) {
-        ctx.beginPath();
-        ctx.moveTo(0, y * CELL_SIZE);
-        ctx.lineTo(CANVAS_WIDTH, y * CELL_SIZE);
-        ctx.stroke();
+      for (let y = 0; y < GRID_ROWS; y++) {
+        for (let x = 0; x < GRID_COLS; x++) {
+          if ((x + y) % 2 === 0) {
+            ctx.fillStyle = 'rgba(174, 154, 114, 0.045)';
+            ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+          }
+          ctx.fillStyle = 'rgba(146, 128, 93, 0.18)';
+          ctx.beginPath();
+          ctx.arc(x * CELL_SIZE, y * CELL_SIZE, 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // Draw locked pieces
@@ -515,6 +546,16 @@ const PotatoPuzzle: React.FC = () => {
       // Draw current piece
       if (currentPieceRef.current && gameState === 'PLAYING') {
         const p = currentPieceRef.current;
+        let landing = { ...p };
+        while (isValidMove({ ...landing, y: landing.y + 1 })) landing.y++;
+        if (landing.y > p.y) {
+          const targets = getPiecePositions(landing);
+          ctx.save();
+          ctx.globalAlpha = 0.18;
+          drawPotato(ctx, targets[0].x, targets[0].y, p.type1);
+          drawPotato(ctx, targets[1].x, targets[1].y, p.type2);
+          ctx.restore();
+        }
         const positions = getPiecePositions(p);
         drawPotato(ctx, positions[0].x, positions[0].y, p.type1);
         drawPotato(ctx, positions[1].x, positions[1].y, p.type2);
@@ -568,17 +609,17 @@ const PotatoPuzzle: React.FC = () => {
 
   return (
     <div className="game-shell flex flex-col items-center bg-[#fff9f0] font-sans relative">
-      {/* Decorative Bubbles */}
-      <div className="absolute top-10 left-10 w-20 h-20 bg-pink-100 rounded-full opacity-50 blur-xl animate-pulse" />
-      <div className="absolute bottom-20 right-10 w-32 h-32 bg-amber-100 rounded-full opacity-50 blur-2xl animate-pulse" />
-      <div className="absolute top-1/2 left-1/4 w-16 h-16 bg-blue-100 rounded-full opacity-30 blur-xl" />
+      <div className="garden-glow garden-glow-pink" aria-hidden="true" />
+      <div className="garden-glow garden-glow-green" aria-hidden="true" />
 
       <div className="game-stage relative z-10">
         
         {/* Header Info - Always visible */}
-        <div className="game-header flex w-full max-w-[320px] gap-2 items-center">
-          <div className="bg-white/80 backdrop-blur px-3 py-2 rounded-2xl shadow-sm border-2 border-pink-100 flex-1 flex items-center justify-between">
-            <span className="text-[10px] font-black text-pink-300 uppercase tracking-widest">つぎ</span>
+        <header className="game-header">
+          <div className="game-brand"><span><Sprout size={15} aria-hidden="true" /> いもいも</span><span>つなげて、ほっこり。</span></div>
+          <div className="game-stats">
+          <div className="stat-card">
+            <span className="stat-label">つぎ</span>
             <div className="flex gap-1">
               <PotatoIcon type={nextPiece.type2} size={24} />
               <PotatoIcon type={nextPiece.type1} size={24} />
@@ -588,17 +629,18 @@ const PotatoPuzzle: React.FC = () => {
           {/* Sound Toggle Button */}
           <button
             onClick={toggleMute}
-            className="p-2 bg-white/80 backdrop-blur rounded-xl shadow-sm border-2 border-pink-100 text-pink-400 hover:scale-110 transition-transform"
+            className="sound-button"
             aria-label={isMuted ? "Unmute" : "Mute"}
           >
             {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
           </button>
 
-          <div className="bg-white/80 backdrop-blur px-3 py-2 rounded-2xl shadow-sm border-2 border-pink-100 flex-1 flex items-center justify-between">
-            <span className="text-[10px] font-black text-pink-300 uppercase tracking-widest">とくてん</span>
-            <span className="text-lg font-black text-stone-800">{score}</span>
+          <div className="stat-card">
+            <span className="stat-label">とくてん</span>
+            <span key={score} className="score-value">{score}</span>
           </div>
-        </div>
+          </div>
+        </header>
 
         {/* Main Game Board */}
         <div className="game-board relative">
@@ -606,68 +648,66 @@ const PotatoPuzzle: React.FC = () => {
             ref={canvasRef}
             width={CANVAS_WIDTH}
             height={CANVAS_HEIGHT}
-            className="game-canvas rounded-[2rem] shadow-2xl border-8 border-white bg-white/80 backdrop-blur"
+            className="game-canvas"
           />
           
           {gameState === 'START' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-pink-50/60 rounded-[2rem] backdrop-blur-sm">
-              <div className="relative mb-8">
-                <h1 className="text-4xl sm:text-6xl font-black text-pink-400 tracking-tighter italic text-center drop-shadow-[0_4px_0_white] whitespace-nowrap">いもいも</h1>
-                <div className="absolute -top-4 -right-4 text-3xl animate-bounce">✨</div>
-                <div className="absolute -bottom-2 -left-4 text-3xl animate-pulse">🥔</div>
+            <div className="game-overlay start-overlay">
+              <span className="welcome-kicker"><Sprout size={14} aria-hidden="true" /> おいもの ちいさな世界</span>
+              <div className="welcome-potatoes" aria-hidden="true">
+                <PotatoIcon type="SATSUMA" size={64} />
+                <PotatoIcon type="JAGA" size={88} />
+                <PotatoIcon type="SATO" size={56} />
               </div>
-              <button
-                onClick={handleStart}
-                className="px-10 py-5 bg-pink-400 hover:bg-pink-300 text-white rounded-full text-2xl font-black transition-all transform hover:scale-110 shadow-[0_6px_0_#db2777] active:translate-y-1 active:shadow-none"
-              >
-                スタート！
+              <h1 className="welcome-title">いもいも</h1>
+              <p className="welcome-copy">ころころ、つなげて。<br />4つそろうと、うれしいね。</p>
+              <button onClick={handleStart} className="start-button">
+                <Play size={16} fill="currentColor" aria-hidden="true" /> スタート！
               </button>
+              <span className="welcome-footnote">のんびり、ひとやすみ。</span>
             </div>
           )}
 
           {gameState === 'GAMEOVER' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 rounded-[2rem] backdrop-blur-md">
-              <h2 className="text-4xl sm:text-5xl font-black text-white mb-2 italic drop-shadow-lg">おしまい！</h2>
-              <p className="text-pink-300 text-2xl sm:text-3xl font-black mb-6">とくてん: {score}</p>
-              <button
-                onClick={handleStart}
-                className="px-8 py-4 bg-white hover:bg-stone-100 text-pink-400 rounded-full text-xl font-black transition-all transform hover:scale-110 shadow-xl"
-              >
-                もういっかい！
-              </button>
+            <div className="game-overlay finish-overlay">
+              <Trophy size={28} className="finish-trophy" aria-hidden="true" />
+              <h2 className="finish-title">おしまい！</h2>
+              <p className="finish-label">こんかいの しゅうかく</p>
+              <p className="finish-score">{score}<span>てん</span></p>
+              <button onClick={handleStart} className="start-button">もういっかい！</button>
             </div>
           )}
         </div>
         {/* Keep the control row reserved during clearing and on the start screen. */}
         <div className="game-controls" role="group" aria-label="ゲームのそうさ">
           {[
-            { label: 'ひだり', icon: '←', action: moveLeft },
-            { label: 'まわす', icon: '↻', action: rotate },
-            { label: 'おとす', icon: '↓', action: drop },
-            { label: 'みぎ', icon: '→', action: moveRight },
-          ].map(({ label, icon, action }) => (
+            { label: 'ひだり', icon: ArrowLeft, action: moveLeft },
+            { label: 'まわす', icon: RotateCw, action: rotate },
+            { label: 'おとす', icon: ArrowDown, action: drop },
+            { label: 'みぎ', icon: ArrowRight, action: moveRight },
+          ].map(({ label, icon: Icon, action }) => (
             <button
               key={label}
               type="button"
               aria-label={label}
               onClick={action}
               disabled={gameState !== 'PLAYING'}
-              className="game-control bg-white rounded-2xl shadow-[0_4px_0_#eee] border-2 border-pink-100 flex flex-col items-center justify-center active:translate-y-1 active:shadow-none disabled:opacity-40"
+              className={`game-control ${label === 'まわす' ? 'game-control-rotate' : ''}`}
             >
-              <span aria-hidden="true" className="text-3xl leading-none text-pink-400">{icon}</span>
+              <Icon size={26} strokeWidth={2} aria-hidden="true" />
               <span aria-hidden="true" className="text-[10px] font-bold text-stone-500">{label}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl px-2">
+      <div className="game-details mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl px-2">
         {/* Encyclopedia - Always visible at bottom */}
         <div className="bg-white/80 backdrop-blur p-4 rounded-[2rem] shadow-lg border-2 border-pink-50">
           <div className="flex justify-between items-center mb-3">
-            <h3 className="text-xs font-black text-pink-300 uppercase tracking-widest">いも ずかん</h3>
+            <h3 className="text-xs font-black text-[#9a715e] uppercase tracking-widest">いも ずかん</h3>
             <div className="text-right">
-              <span className="text-[10px] font-black text-pink-200 uppercase tracking-widest block">さいこう とくてん</span>
+              <span className="text-[10px] font-black text-[#9a715e] uppercase tracking-widest block">さいこう とくてん</span>
               <span className="text-sm font-black text-stone-400">{highScore}</span>
             </div>
           </div>
