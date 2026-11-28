@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { soundManager } from '../services/soundService';
-import { getRank, type Rank } from '../game/ranks';
+import { RANKS, getRank, type Rank } from '../game/ranks';
 import { raiseSoilRow, settleGrid } from '../game/board';
-import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy, House } from 'lucide-react';
+import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy, House, ChevronDown } from 'lucide-react';
 
 type PotatoType = 'JAGA' | 'SATSUMA' | 'SATO' | 'NAGA' | 'DIRT';
 
@@ -789,6 +789,30 @@ const PotatoPuzzle: React.FC = () => {
             ))}
           </div>
         </section>
+        {gameState === 'START' && (
+          <details className="rank-guide md:col-span-2">
+            <summary className="rank-guide-toggle">
+              <Trophy size={16} aria-hidden="true" />
+              <span>ランクについて</span>
+              <ChevronDown size={16} className="rank-guide-chevron" aria-hidden="true" />
+            </summary>
+            <div className="rank-guide-content">
+              <p>とくてんに あわせて、しょうごうが あがるよ。</p>
+              <ul className="rank-guide-list" aria-label="ランクと得点の一覧">
+                {RANKS.map((item, index) => (
+                  <li key={item.minScore}>
+                    <span className="rank-guide-score">
+                      {item.minScore.toLocaleString('ja-JP')}{index + 1 < RANKS.length
+                        ? `〜${(RANKS[index + 1].minScore - 1).toLocaleString('ja-JP')}点`
+                        : '点以上'}
+                    </span>
+                    <strong>{item.name}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        )}
       </div>
     </div>
   );

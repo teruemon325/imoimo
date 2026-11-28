@@ -250,3 +250,17 @@ button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
 @container (max-width: 160px) {
   .finish-overlay .finish-trophy { display: none; }
 }
+
+.rank-guide { border: 1px solid #dfcfb5; border-radius: 16px; background: #fffdf7; overflow: hidden; }
+.rank-guide-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px; color: #806a53; font-size: 13px; font-weight: 700; list-style: none; cursor: pointer; }
+.rank-guide-toggle::-webkit-details-marker { display: none; }
+.rank-guide-toggle:focus-visible { outline: 3px solid #956748; outline-offset: -4px; border-radius: 16px; }
+.rank-guide-chevron { transition: transform 150ms; }
+.rank-guide[open] .rank-guide-chevron { transform: rotate(180deg); }
+.rank-guide-content { padding: 0 16px 16px; }
+.rank-guide-content > p { margin: 0 0 12px; color: #94816c; font-size: 12px; line-height: 1.8; }
+.rank-guide-list { margin: 0; padding: 0; list-style: none; }
+.rank-guide-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 12px; }
+.rank-guide-list li + li { border-top: 1px solid #eee6d7; }
+.rank-guide-score { color: #806a53; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rank-guide-list strong { color: var(--accent-ink); font-weight: 700; }
