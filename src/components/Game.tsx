@@ -717,7 +717,12 @@ const PotatoPuzzle: React.FC = () => {
               <p className="finish-label">こんかいの称号</p>
               <p className="finish-rank">{rank.name}</p>
               <p className="finish-score">{score}<span>てん</span></p>
-              <button onClick={handleStart} className="start-button">もういっかい！</button>
+              <div className="finish-actions">
+                <button type="button" onClick={handleStart} className="start-button">もういっかい！</button>
+                <button type="button" onClick={returnHome} className="home-button">
+                  <House size={14} aria-hidden="true" /> ホームへ戻る
+                </button>
+              </div>
             </div>
           )}
         </div>

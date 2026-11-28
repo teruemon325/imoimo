@@ -245,3 +245,10 @@ button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
 .finish-overlay .finish-score { margin-top: 8px; line-height: 1.1; }
 .finish-overlay .start-button { margin-top: 14px; }
 @keyframes rank-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.finish-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 170px; margin-top: 14px; }
+.finish-actions .start-button { margin-top: 0; }
+.finish-actions .home-button { width: 100%; }
+@container (max-width: 160px) {
+  .finish-overlay .finish-trophy { display: none; }
+}
