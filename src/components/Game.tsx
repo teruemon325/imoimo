@@ -688,7 +688,6 @@ const PotatoPuzzle: React.FC = () => {
               <button ref={startButtonRef} onClick={handleStart} className="start-button">
                 <Play size={16} fill="currentColor" aria-hidden="true" /> スタート！
               </button>
-              <span className="welcome-footnote">のんびり、ひとやすみ。</span>
             </div>
           )}
 
