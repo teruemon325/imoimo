@@ -546,16 +546,6 @@ const PotatoPuzzle: React.FC = () => {
       // Draw current piece
       if (currentPieceRef.current && gameState === 'PLAYING') {
         const p = currentPieceRef.current;
-        let landing = { ...p };
-        while (isValidMove({ ...landing, y: landing.y + 1 })) landing.y++;
-        if (landing.y > p.y) {
-          const targets = getPiecePositions(landing);
-          ctx.save();
-          ctx.globalAlpha = 0.18;
-          drawPotato(ctx, targets[0].x, targets[0].y, p.type1);
-          drawPotato(ctx, targets[1].x, targets[1].y, p.type2);
-          ctx.restore();
-        }
         const positions = getPiecePositions(p);
         drawPotato(ctx, positions[0].x, positions[0].y, p.type1);
         drawPotato(ctx, positions[1].x, positions[1].y, p.type2);
