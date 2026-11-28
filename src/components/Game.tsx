@@ -617,8 +617,8 @@ const PotatoPuzzle: React.FC = () => {
   };
 
   return (
-    <div className="game-shell flex flex-col items-center bg-[#fff9f0] font-sans relative">
-      <div className="garden-glow garden-glow-pink" aria-hidden="true" />
+    <div className="game-shell flex flex-col items-center font-sans relative">
+      <div className="garden-glow garden-glow-warm" aria-hidden="true" />
       <div className="garden-glow garden-glow-green" aria-hidden="true" />
 
       <div className="game-stage relative z-10">
@@ -741,17 +741,17 @@ const PotatoPuzzle: React.FC = () => {
 
       <div className="game-details mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl px-2">
         {/* Encyclopedia - Always visible at bottom */}
-        <div className="bg-white/80 backdrop-blur p-4 rounded-[2rem] shadow-lg border-2 border-pink-50">
+        <div className="bg-white/80 backdrop-blur p-4 rounded-[2rem] shadow-lg border-2 border-[#D8DFCD]">
           <div className="flex justify-between items-center mb-3">
-            <h3 className="text-xs font-black text-[#9a715e] uppercase tracking-widest">いも ずかん</h3>
+            <h3 className="text-xs font-black text-[color:var(--accent-ink)] uppercase tracking-widest">いも ずかん</h3>
             <div className="text-right">
-              <span className="text-[10px] font-black text-[#9a715e] uppercase tracking-widest block">さいこう とくてん</span>
+              <span className="text-[10px] font-black text-[color:var(--accent-ink)] uppercase tracking-widest block">さいこう とくてん</span>
               <span className="text-sm font-black text-stone-400">{highScore}</span>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {POTATO_TYPES.map(type => (
-              <div key={type} className="flex items-center gap-3 bg-stone-50/50 rounded-xl p-2 border border-pink-50">
+              <div key={type} className="flex items-center gap-3 bg-stone-50/50 rounded-xl p-2 border border-[#D8DFCD]">
                 <div className="flex-shrink-0">
                   <PotatoIcon type={type} size={32} />
                 </div>
