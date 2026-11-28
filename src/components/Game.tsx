@@ -741,10 +741,22 @@ const PotatoPuzzle: React.FC = () => {
       </div>
 
       <div className="game-details mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl px-2">
-        {/* Encyclopedia - Always visible at bottom */}
-        <div className="bg-white/80 backdrop-blur p-4 rounded-[2rem] shadow-lg border-2 border-[#D8DFCD]">
+        <section aria-labelledby="game-rules-title" className="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
+          <h2 id="game-rules-title" className="block text-xs uppercase tracking-widest text-stone-400 font-bold mb-1">ルール</h2>
+          <p className="text-stone-700 text-sm">おなじ いもを 4つ つなげて けそう！</p>
+        </section>
+        <section aria-labelledby="game-instructions-title" className="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
+          <h2 id="game-instructions-title" className="block text-xs uppercase tracking-widest text-stone-400 font-bold mb-1">そうさ</h2>
+          <div className="text-stone-700 text-sm space-y-1">
+            <p>← → : うごかす</p>
+            <p>↓ : はやく おとす</p>
+            <p>↑ / スペース : まわす</p>
+            <p>P / Esc : 一時停止・再開</p>
+          </div>
+        </section>
+        <section aria-labelledby="encyclopedia-title" className="potato-encyclopedia md:col-span-2 bg-white/80 backdrop-blur p-4 rounded-[2rem] shadow-lg border-2 border-[#D8DFCD]">
           <div className="flex justify-between items-center mb-3">
-            <h3 className="text-xs font-black text-[color:var(--accent-ink)] uppercase tracking-widest">いも ずかん</h3>
+            <h2 id="encyclopedia-title" className="text-xs font-black text-[color:var(--accent-ink)] uppercase tracking-widest">いも ずかん</h2>
             <div className="text-right">
               <span className="text-[10px] font-black text-[color:var(--accent-ink)] uppercase tracking-widest block">さいこう とくてん</span>
               <span className="text-sm font-black text-stone-400">{highScore}</span>
@@ -763,23 +775,7 @@ const PotatoPuzzle: React.FC = () => {
               </div>
             ))}
           </div>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
-            <span className="block text-xs uppercase tracking-widest text-stone-400 font-bold mb-1">そうさ</span>
-            <div className="text-stone-700 text-sm space-y-1">
-              <p>← → : うごかす</p>
-              <p>↓ : はやく おとす</p>
-              <p>↑ / スペース : まわす</p>
-              <p>P / Esc : 一時停止・再開</p>
-            </div>
-          </div>
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
-            <span className="block text-xs uppercase tracking-widest text-stone-400 font-bold mb-1">ルール</span>
-            <p className="text-stone-700 text-sm">おなじ いもを 4つ つなげて けそう！</p>
-          </div>
-        </div>
+        </section>
       </div>
     </div>
   );

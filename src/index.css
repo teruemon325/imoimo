@@ -156,7 +156,7 @@ button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
 .game-control:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #d8c7a8; }
 .game-control:disabled { opacity: 0.45; }
 .game-details { color: #7b6954; padding-bottom: 24px; }
-.game-details > div:first-child { border-color: #e6dcc9; box-shadow: 0 5px 16px -8px #8e754533; }
+.potato-encyclopedia { border-color: #e6dcc9; box-shadow: 0 5px 16px -8px #8e754533; }
 
 @keyframes score-pop { from { transform: scale(1.15); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
