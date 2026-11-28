@@ -772,6 +772,7 @@ const PotatoPuzzle: React.FC = () => {
           <h2 id="game-rules-title" className="block text-xs uppercase tracking-widest text-stone-400 font-bold mb-1">ルール</h2>
           <ul className="text-stone-700 text-sm leading-relaxed list-disc pl-5 space-y-2">
             <li>おなじ いもを 4つ いじょう つなげて けそう！</li>
+            <li>れんさで つづけて けすと、もらえる とくてんが ふえるよ！</li>
             <li>じかんが たつと、したから つちが せりあがるよ。</li>
             <li>つちの うえ・した・ひだり・みぎの いもを けすと、つちも いっしょに きえるよ。</li>
           </ul>
