@@ -4,7 +4,7 @@ import { RANKS, getRank, type Rank } from '../game/ranks';
 import { raiseSoilRow, settleGrid } from '../game/board';
 import { getDropIntervalFrames, INITIAL_DROP_INTERVAL } from '../game/speed';
 import { loadHighScore, saveHighScore, loadMuted, saveMuted } from '../game/preferences';
-import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy, House, ChevronDown } from 'lucide-react';
+import { Volume2, VolumeX, Sprout, Sparkles, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy, House, ChevronDown } from 'lucide-react';
 
 type PotatoType = 'JAGA' | 'SATSUMA' | 'SATO' | 'NAGA' | 'DIRT';
 
@@ -65,6 +65,12 @@ interface Piece {
   type2: PotatoType;
 }
 
+interface HarvestNotice {
+  id: number;
+  chain: number;
+  points: number;
+}
+
 const PotatoIcon: React.FC<{ type: PotatoType; size?: number }> = ({ type, size = 40 }) => {
   const color = COLORS[type];
   return (
@@ -107,6 +113,7 @@ const PotatoPuzzle: React.FC = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [gameState, setGameState] = useState<'START' | 'PLAYING' | 'CLEARING' | 'DROPPING' | 'GAMEOVER'>('START');
   const [score, setScore] = useState(0);
+  const [harvestNotice, setHarvestNotice] = useState<HarvestNotice | null>(null);
   const rank = getRank(score);
   const previousRankRef = useRef(rank.minScore);
   const [promotion, setPromotion] = useState<Rank | null>(null);
@@ -127,6 +134,9 @@ const PotatoPuzzle: React.FC = () => {
   const dirtFramesRef = useRef(0);
   const dropIntervalRef = useRef(INITIAL_DROP_INTERVAL); // Frames per drop
   const comboRef = useRef(0);
+  const harvestIdRef = useRef(0);
+  const harvestNoticeFramesRef = useRef(0);
+  const clearHoldFramesRef = useRef(0);
 
   const DIRT_INTERVAL = 1800; // 30 seconds at 60fps
 
@@ -138,6 +148,9 @@ const PotatoPuzzle: React.FC = () => {
   }
 
   const resetGame = () => {
+    setHarvestNotice(null);
+    harvestNoticeFramesRef.current = 0;
+    clearHoldFramesRef.current = 0;
     setPromotion(null);
     previousRankRef.current = 0;
     currentPieceRef.current = null;
@@ -460,6 +473,16 @@ const PotatoPuzzle: React.FC = () => {
 
     const update = (elapsedFrames: number) => {
       if (isPaused) return;
+      if (harvestNoticeFramesRef.current > 0) {
+        harvestNoticeFramesRef.current = Math.max(0, harvestNoticeFramesRef.current - elapsedFrames);
+        if (harvestNoticeFramesRef.current === 0) setHarvestNotice(null);
+      }
+      // Give each harvest its own beat so successive chains can be seen and heard.
+      // These frames do not count toward falling speed or the next soil row.
+      if (clearHoldFramesRef.current > 0) {
+        clearHoldFramesRef.current = Math.max(0, clearHoldFramesRef.current - elapsedFrames);
+        return;
+      }
       if (gameState === 'PLAYING') {
         totalFramesRef.current += elapsedFrames;
         dirtFramesRef.current += elapsedFrames;
@@ -487,7 +510,11 @@ const PotatoPuzzle: React.FC = () => {
         if (matches.length > 0) {
           comboRef.current++;
           soundManager.playClear(comboRef.current);
-          setScore(prev => prev + matches.length * 10 * comboRef.current);
+          const points = matches.length * 10 * comboRef.current;
+          setScore(prev => prev + points);
+          setHarvestNotice({ id: ++harvestIdRef.current, chain: comboRef.current, points });
+          harvestNoticeFramesRef.current = 96;
+          clearHoldFramesRef.current = 24;
           matches.forEach(m => {
             gridRef.current[m.y][m.x] = null;
           });
@@ -709,6 +736,45 @@ const PotatoPuzzle: React.FC = () => {
             height={CANVAS_HEIGHT}
             className="game-canvas"
           />
+
+          <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {!isPaused && gameState !== 'START' && gameState !== 'GAMEOVER' && harvestNotice
+              ? `${harvestNotice.chain > 1 ? `${harvestNotice.chain}連鎖！` : 'しゅうかく！'} ${harvestNotice.points}点獲得`
+              : ''}
+          </span>
+          {harvestNotice && gameState !== 'START' && gameState !== 'GAMEOVER' && (
+            <div
+              key={harvestNotice.id}
+              className={`harvest-notice${harvestNotice.chain > 1 ? ' harvest-notice-chain' : ''}${harvestNotice.chain >= 3 ? ' harvest-notice-fever' : ''}${gameState === 'PLAYING' ? ' harvest-notice-compact' : ''}`}
+              data-paused={isPaused}
+              aria-hidden="true"
+            >
+              {harvestNotice.chain > 1 && (
+                <div className="harvest-confetti">
+                  {Array.from({ length: 10 }, (_, index) => {
+                    const angle = (index / 10) * Math.PI * 2;
+                    return <i key={index} style={{
+                      '--confetti-x': `${Math.cos(angle) * 110}px`,
+                      '--confetti-y': `${Math.sin(angle) * 75}px`,
+                      '--confetti-turn': `${index * 73}deg`,
+                    } as React.CSSProperties} />;
+                  })}
+                </div>
+              )}
+              <div className="harvest-card">
+                {harvestNotice.chain > 1 ? (
+                  <>
+                    <span className="harvest-cheer"><Sparkles size={13} />{harvestNotice.chain >= 3 ? '大しゅうかく！' : 'いい調子！'}<Sparkles size={13} /></span>
+                    <strong className="harvest-title"><span>{harvestNotice.chain}</span>連鎖！</strong>
+                    <span className="harvest-bonus">連鎖ボーナス ×{harvestNotice.chain}</span>
+                  </>
+                ) : (
+                  <strong className="harvest-single"><Sprout size={17} />しゅうかく！</strong>
+                )}
+                <span className="harvest-points">+{harvestNotice.points}<small>てん</small></span>
+              </div>
+            </div>
+          )}
           
           {gameState === 'START' && (
             <div className="game-overlay start-overlay">
