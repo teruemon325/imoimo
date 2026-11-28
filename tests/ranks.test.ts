@@ -3,12 +3,12 @@ import test from 'node:test';
 import { getRank } from '../src/game/ranks.ts';
 
 const boundaries = [
-  [0, 'みならい農家'], [99, 'みならい農家'],
-  [100, 'いもほり農家'], [499, 'いもほり農家'],
-  [500, 'いもほり職人'], [1499, 'いもほり職人'],
-  [1500, 'いもほり名人'], [2999, 'いもほり名人'],
-  [3000, 'いもほり仙人'], [4999, 'いもほり仙人'],
-  [5000, 'いもほり神'], [100000, 'いもほり神'],
+  [0, 'みならい農家'], [999, 'みならい農家'],
+  [1000, 'いもほり農家'], [4999, 'いもほり農家'],
+  [5000, 'いもほり職人'], [7999, 'いもほり職人'],
+  [8000, 'いもほり名人'], [8999, 'いもほり名人'],
+  [9000, 'いもほり仙人'], [9999, 'いもほり仙人'],
+  [10000, 'いもほり神'], [100000, 'いもほり神'],
 ] as const;
 
 for (const [score, name] of boundaries) {
@@ -19,6 +19,7 @@ for (const [score, name] of boundaries) {
 
 test('得点が複数の区切りを越えても、到達した称号を返す', () => {
   assert.equal(getRank(80).name, 'みならい農家');
-  assert.equal(getRank(2100).name, 'いもほり名人');
-  assert.equal(getRank(5100).name, 'いもほり神');
+  assert.equal(getRank(5100).name, 'いもほり職人');
+  assert.equal(getRank(9890).name, 'いもほり仙人');
+  assert.equal(getRank(10100).name, 'いもほり神');
 });
