@@ -112,7 +112,7 @@ button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
 .welcome-potatoes svg:first-child { transform: rotate(-18deg) translateX(10px); }
 .welcome-potatoes svg:nth-child(2) { width: 40%; z-index: 1; transform: translateY(-8px); }
 .welcome-potatoes svg:last-child { transform: rotate(15deg) translateX(-10px); }
-.welcome-title { font-size: clamp(22px, 18cqw, 42px); line-height: 1.2; color: var(--accent-ink); letter-spacing: 0.07em; font-weight: 900; text-shadow: 0 2px 0 #fffaf0; white-space: nowrap; }
+.welcome-title { font-size: clamp(22px, 18cqw, 42px); line-height: 1.2; color: #8a604a; letter-spacing: 0.07em; font-weight: 900; text-shadow: 0 2px 0 #fffaf0; white-space: nowrap; }
 .welcome-copy { margin-top: 12px; font-size: clamp(8px, 4.8cqw, 12px); line-height: 1.9; color: #938069; white-space: nowrap; }
 .start-button { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 22px; min-height: 44px; width: 100%; max-width: 170px; padding: 10px 4px; border-radius: 16px; background: #b47b68; color: #fffaf3; border: 1px solid #a16a58; box-shadow: 0 4px 0 #915d4c, inset 0 1px 0 #ffffff44; font-size: clamp(10px, 5.7cqw, 14px); font-weight: 900; transition: background 150ms, transform 150ms; white-space: nowrap; }
 .start-button:active { transform: translateY(3px); box-shadow: 0 1px 0 #915d4c; }
@@ -148,6 +148,7 @@ button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
   box-shadow: 0 4px 0 #d8c7a8, inset 0 1px 0 white;
   transition: transform 100ms, box-shadow 100ms;
 }
+.game-control > svg { color: var(--accent); }
 .game-control-rotate { color: #a86e66; background: linear-gradient(#fff6ef, #f3dfd3); border-color: #e3c6b8; box-shadow: 0 4px 0 #d6b4a4, inset 0 1px 0 white; }
 .game-control:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #d8c7a8; }
 .game-control:disabled { opacity: 0.45; }
