@@ -21,7 +21,7 @@ html { overscroll-behavior-x: none; }
 body { background: var(--page-bg); }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
-button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 4px; }
+button:focus-visible { outline: 3px solid #956748; outline-offset: 4px; }
 
 .game-shell {
   min-height: 100svh;
@@ -82,7 +82,7 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 4px
 }
 .stat-label { font-size: 10px; font-weight: 700; color: #95816b; letter-spacing: 0.08em; white-space: nowrap; }
 .score-value { color: var(--accent-ink); font-size: 22px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; animation: score-pop 220ms ease-out; }
-.sound-button { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--accent-ink); background: #fffdf7; border: 1px solid #e8dfcb; border-radius: 14px; box-shadow: 0 3px 0 #e5dccb55; }
+.sound-button { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: #9c7962; background: #fffdf7; border: 1px solid #e8dfcb; border-radius: 14px; box-shadow: 0 3px 0 #e5dccb55; }
 
 .game-board {
   height: 100%;
@@ -114,8 +114,8 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 4px
 .welcome-potatoes svg:last-child { transform: rotate(15deg) translateX(-10px); }
 .welcome-title { font-size: clamp(22px, 18cqw, 42px); line-height: 1.2; color: var(--accent-ink); letter-spacing: 0.07em; font-weight: 900; text-shadow: 0 2px 0 #fffaf0; white-space: nowrap; }
 .welcome-copy { margin-top: 12px; font-size: clamp(8px, 4.8cqw, 12px); line-height: 1.9; color: #938069; white-space: nowrap; }
-.start-button { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 22px; min-height: 44px; width: 100%; max-width: 170px; padding: 10px 4px; border-radius: 16px; background: var(--accent-deep); color: #fffaf3; border: 1px solid var(--accent-ink); box-shadow: 0 4px 0 var(--accent-ink), inset 0 1px 0 #ffffff44; font-size: clamp(10px, 5.7cqw, 14px); font-weight: 900; transition: background 150ms, transform 150ms; white-space: nowrap; }
-.start-button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-ink); }
+.start-button { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 22px; min-height: 44px; width: 100%; max-width: 170px; padding: 10px 4px; border-radius: 16px; background: #b47b68; color: #fffaf3; border: 1px solid #a16a58; box-shadow: 0 4px 0 #915d4c, inset 0 1px 0 #ffffff44; font-size: clamp(10px, 5.7cqw, 14px); font-weight: 900; transition: background 150ms, transform 150ms; white-space: nowrap; }
+.start-button:active { transform: translateY(3px); box-shadow: 0 1px 0 #915d4c; }
 .welcome-footnote { margin-top: 14px; color: #a6957c; font-size: clamp(7px, 3.8cqw, 9px); letter-spacing: 0.07em; }
 .finish-overlay { background: #fff8eaf2; backdrop-filter: blur(5px); }
 .finish-trophy { color: #b79551; margin-bottom: 12px; }
@@ -141,15 +141,15 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 4px
   justify-content: center;
   min-height: 64px;
   gap: 5px;
-  color: var(--accent-ink);
-  border: 1px solid var(--accent-border);
+  color: #9b7960;
+  border: 1px solid #dfd2b8;
   border-radius: 18px;
-  background: linear-gradient(#fffef8, #EEF1E6);
-  box-shadow: 0 4px 0 var(--accent-shadow), inset 0 1px 0 white;
+  background: linear-gradient(#fffef8, #f8f0df);
+  box-shadow: 0 4px 0 #d8c7a8, inset 0 1px 0 white;
   transition: transform 100ms, box-shadow 100ms;
 }
-.game-control-rotate { color: var(--accent-ink); background: linear-gradient(#F7FAF2, var(--accent-soft)); border-color: var(--accent-border); box-shadow: 0 4px 0 var(--accent-shadow), inset 0 1px 0 white; }
-.game-control:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-shadow); }
+.game-control-rotate { color: #a86e66; background: linear-gradient(#fff6ef, #f3dfd3); border-color: #e3c6b8; box-shadow: 0 4px 0 #d6b4a4, inset 0 1px 0 white; }
+.game-control:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #d8c7a8; }
 .game-control:disabled { opacity: 0.45; }
 .game-details { color: #7b6954; padding-bottom: 24px; }
 .game-details > div:first-child { border-color: #e6dcc9; box-shadow: 0 5px 16px -8px #8e754533; }
@@ -178,10 +178,10 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 4px
   min-width: 82px;
   min-height: 44px;
   padding: 6px 10px;
-  border: 1px solid var(--accent-border);
+  border: 1px solid #e2d5bf;
   border-radius: 12px;
   background: #fffdf7;
-  color: var(--accent-ink);
+  color: #806a53;
   font-size: 11px;
   font-weight: 700;
   touch-action: manipulation;
@@ -200,15 +200,15 @@ button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 4px
   gap: 4px;
   min-height: 44px;
   padding: 8px 4px;
-  border: 1px solid var(--accent-border);
+  border: 1px solid #dfcfb5;
   border-radius: 14px;
   background: #fffdf7;
-  color: var(--accent-ink);
+  color: #806a53;
   font-size: clamp(9px, 5cqw, 12px);
   font-weight: 700;
   white-space: nowrap;
 }
-.home-button:active { background: var(--accent-soft); }
+.home-button:active { background: #f2e9d8; }
 .pause-overlay .finish-trophy { width: 24px; height: 24px; margin-bottom: 8px; }
 .pause-overlay .finish-title { font-size: clamp(17px, 12cqw, 28px); line-height: 1.3; }
 .pause-overlay .pause-copy { margin-top: 10px; line-height: 1.7; }
