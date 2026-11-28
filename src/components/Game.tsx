@@ -30,6 +30,9 @@ const DESCRIPTIONS: Record<PotatoType, string> = {
   DIRT: 'おじゃまな つち。となりの いもを つなげると きえるよ。',
 };
 
+// One silhouette for both the SVG previews and the canvas game pieces.
+const NAGA_BODY = 'M18 3 Q14 3 14 8 L12 29 Q11 35 17 37 Q24 39 26 33 L28 10 Q29 4 23 3 Z';
+
 const GRID_COLS = 6;
 const GRID_ROWS = 12;
 const CELL_SIZE = 40;
@@ -59,10 +62,14 @@ const PotatoIcon: React.FC<{ type: PotatoType; size?: number }> = ({ type, size 
         <circle cx="20" cy="22" r="13" fill={color} />
       )}
       {type === 'NAGA' && (
-        <rect x="8" y="10" width="24" height="20" rx="8" fill={color} />
+        <path d={NAGA_BODY} fill={color} />
       )}
 
-      <ellipse cx="14" cy="15" rx="5" ry="2.5" fill="white" opacity="0.3" transform="rotate(-20 14 15)" />
+      {type === 'NAGA' ? (
+        <ellipse cx="18" cy="11" rx="2" ry="6" fill="white" opacity="0.3" transform="rotate(8 18 11)" />
+      ) : (
+        <ellipse cx="14" cy="15" rx="5" ry="2.5" fill="white" opacity="0.3" transform="rotate(-20 14 15)" />
+      )}
       {/* Details/Spots */}
       <g opacity="0.3">
         {type === 'JAGA' && <><circle cx="12" cy="18" r="1" fill="black"/><circle cx="28" cy="26" r="1" fill="black"/></>}
@@ -70,6 +77,14 @@ const PotatoIcon: React.FC<{ type: PotatoType; size?: number }> = ({ type, size 
         {type === 'NAGA' && <><circle cx="15" cy="15" r="0.8" fill="black"/><circle cx="25" cy="15" r="0.8" fill="black"/><circle cx="20" cy="25" r="0.8" fill="black"/></>}
       </g>
 
+      {type === 'NAGA' && (
+        <g fill="none" stroke="#AA885B" strokeWidth="0.7" strokeLinecap="round" opacity="0.6">
+          <path d="M14 10 l-3 -1 M27 13 l3 -1 M13 28 l-3 1 M26 30 l3 2" />
+          <path d="M19 7 h1 M24 28 h1 M17 32 h1" />
+        </g>
+      )}
+      {/* Keep the face inside the slender nagaimo silhouette. */}
+      <g transform={type === 'NAGA' ? 'translate(6 0) scale(0.7 1)' : undefined}>
       {/* Face - The "Cute" part */}
       <circle cx="16" cy="20" r="1.5" fill="#333" />
       <circle cx="24" cy="20" r="1.5" fill="#333" />
@@ -78,6 +93,7 @@ const PotatoIcon: React.FC<{ type: PotatoType; size?: number }> = ({ type, size 
       <path d="M18,23 Q20,25 22,23" fill="none" stroke="#333" strokeWidth="1" strokeLinecap="round" />
       <circle cx="13" cy="22" r="2" fill="#ff9999" opacity="0.4" />
       <circle cx="27" cy="22" r="2" fill="#ff9999" opacity="0.4" />
+      </g>
     </svg>
   );
 };
@@ -384,29 +400,30 @@ const PotatoPuzzle: React.FC = () => {
       ctx.shadowColor = 'rgba(91, 65, 44, 0.18)';
       ctx.shadowBlur = 3;
       ctx.shadowOffsetY = 2;
-      ctx.beginPath();
+      const body = new Path2D();
       if (type === 'JAGA') {
-        ctx.ellipse(20, 22, 16, 14, 0, 0, Math.PI * 2);
+        body.ellipse(20, 22, 16, 14, 0, 0, Math.PI * 2);
       } else if (type === 'SATSUMA') {
-        ctx.ellipse(20, 20, 18, 11, -Math.PI / 12, 0, Math.PI * 2);
+        body.ellipse(20, 20, 18, 11, -Math.PI / 12, 0, Math.PI * 2);
       } else if (type === 'SATO') {
-        ctx.arc(20, 22, 13, 0, Math.PI * 2);
+        body.arc(20, 22, 13, 0, Math.PI * 2);
       } else if (type === 'NAGA') {
-        ctx.roundRect(8, 10, 24, 20, 8);
+        body.addPath(new Path2D(NAGA_BODY));
       } else if (type === 'DIRT') {
         // Dirt block looks like a cracked square
-        ctx.roundRect(4, 4, 32, 32, 4);
+        body.roundRect(4, 4, 32, 32, 4);
       }
-      ctx.fill();
+      ctx.fill(body);
       ctx.shadowColor = 'transparent';
       ctx.lineWidth = 0.8;
       ctx.strokeStyle = 'rgba(95, 64, 42, 0.16)';
-      ctx.stroke();
+      ctx.stroke(body);
       ctx.save();
-      ctx.clip();
+      ctx.clip(body);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
       ctx.beginPath();
-      ctx.ellipse(14, 14, 6, 2.8, -0.4, 0, Math.PI * 2);
+      if (type === 'NAGA') ctx.ellipse(18, 11, 2, 6, 0.14, 0, Math.PI * 2);
+      else ctx.ellipse(14, 14, 6, 2.8, -0.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -438,13 +455,17 @@ const PotatoPuzzle: React.FC = () => {
           ctx.stroke();
         }
       } else if (type === 'NAGA') {
-        for(let i=0; i<3; i++) {
-          ctx.beginPath();
-          ctx.arc(15 + i*5, 15 + (i%2)*5, 0.8, 0, Math.PI*2);
-          ctx.fill();
-        }
+        ctx.strokeStyle = 'rgba(140, 103, 61, 0.6)';
+        ctx.lineWidth = 0.7;
+        ctx.lineCap = 'round';
+        ctx.stroke(new Path2D('M14 10 l-3 -1 M27 13 l3 -1 M13 28 l-3 1 M26 30 l3 2 M19 7 h1 M24 28 h1 M17 32 h1'));
       }
 
+      ctx.save();
+      if (type === 'NAGA') {
+        ctx.translate(6, 0);
+        ctx.scale(0.7, 1);
+      }
       // Cute Face
       ctx.fillStyle = '#594535';
       // Eyes
@@ -464,7 +485,7 @@ const PotatoPuzzle: React.FC = () => {
       ctx.fillStyle = 'rgba(255, 153, 153, 0.4)';
       ctx.beginPath(); ctx.arc(13, 22, 2, 0, Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.arc(27, 22, 2, 0, Math.PI*2); ctx.fill();
-      
+      ctx.restore();
       ctx.restore();
     };
 
