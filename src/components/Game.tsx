@@ -8,8 +8,8 @@ const POTATO_TYPES: PotatoType[] = ['JAGA', 'SATSUMA', 'SATO', 'NAGA'];
 
 const COLORS: Record<PotatoType, string> = {
   JAGA: '#E8BC7E',    // Softer Brown
-  SATSUMA: '#B67CAC', // Soft Purple
-  SATO: '#B4937C',    // Warm Brown
+  SATSUMA: '#B96581', // Red-purple sweet potato skin
+  SATO: '#AC8162',    // Earthy taro skin
   NAGA: '#F3DEAB',    // Creamy Yellow
   DIRT: '#8D7357',    // Earthy Brown
 };
@@ -30,8 +30,22 @@ const DESCRIPTIONS: Record<PotatoType, string> = {
   DIRT: 'おじゃまな つち。となりの いもを つなげると きえるよ。',
 };
 
-// One silhouette for both the SVG previews and the canvas game pieces.
-const NAGA_BODY = 'M18 3 Q14 3 14 8 L12 29 Q11 35 17 37 Q24 39 26 33 L28 10 Q29 4 23 3 Z';
+// Share silhouettes and skin markings across the board, next pieces, and encyclopedia.
+const POTATO_BODIES: Record<PotatoType, string> = {
+  JAGA: 'M7 12 C9 7 14 6 19 7 C24 4 31 7 33 12 C37 17 36 23 33 27 C31 34 24 36 19 34 C12 37 6 32 5 27 C1 22 3 16 7 12 Z',
+  SATSUMA: 'M4 29 C3 24 8 16 15 12 C22 8 30 8 34 9 Q33 12 35 14 C36 19 29 27 22 30 C15 33 9 31 5 33 Q6 31 4 29 Z',
+  SATO: 'M18 4 Q20 2 22 5 L25 10 C29 14 34 20 33 26 C32 33 26 36 20 36 C12 36 6 31 7 24 C8 17 14 11 18 4 Z',
+  NAGA: 'M18 3 Q14 3 14 8 L12 29 Q11 35 17 37 Q24 39 26 33 L28 10 Q29 4 23 3 Z',
+  DIRT: 'M8 4 H32 Q36 4 36 8 V32 Q36 36 32 36 H8 Q4 36 4 32 V8 Q4 4 8 4 Z',
+};
+
+const POTATO_MARKINGS: Record<PotatoType, { path: string; color: string; width: number }> = {
+  JAGA: { path: 'M10 13 q-2 0 -1 2 M27 11 q2 0 1 2 M9 26 q-2 1 0 2 M27 29 q2 0 1 2 M19 9 l1 0', color: '#A37743', width: 1.1 },
+  SATSUMA: { path: 'M10 22 q0 -4 4 -7 M26 12 l3 -1 M27 25 l-3 2 M8 29 l2 -2', color: '#823C59', width: 0.8 },
+  SATO: { path: 'M16 9 q4 2 8 0 M13 13 q7 3 13 0 M10 28 q10 5 21 0 M13 32 q7 3 14 0', color: '#E2C4A1', width: 1.1 },
+  NAGA: { path: 'M14 10 l-3 -1 M27 13 l3 -1 M13 28 l-3 1 M26 30 l3 2 M19 7 h1 M24 28 h1 M17 32 h1', color: '#AA885B', width: 0.7 },
+  DIRT: { path: 'M10 10 l5 5 M30 10 l-5 5 M10 30 l10 -5', color: '#5F4834', width: 2 },
+};
 
 const GRID_COLS = 6;
 const GRID_ROWS = 12;
@@ -51,38 +65,21 @@ const PotatoIcon: React.FC<{ type: PotatoType; size?: number }> = ({ type, size 
   const color = COLORS[type];
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" className="drop-shadow-sm">
-      {/* Body */}
-      {type === 'JAGA' && (
-        <ellipse cx="20" cy="22" rx="16" ry="14" fill={color} />
-      )}
-      {type === 'SATSUMA' && (
-        <path d="M5,20 Q5,10 20,10 Q35,10 35,20 Q35,30 20,30 Q5,30 5,20" fill={color} transform="rotate(-15 20 20)" />
-      )}
-      {type === 'SATO' && (
-        <circle cx="20" cy="22" r="13" fill={color} />
-      )}
-      {type === 'NAGA' && (
-        <path d={NAGA_BODY} fill={color} />
-      )}
+      <path d={POTATO_BODIES[type]} fill={color} />
 
       {type === 'NAGA' ? (
         <ellipse cx="18" cy="11" rx="2" ry="6" fill="white" opacity="0.3" transform="rotate(8 18 11)" />
       ) : (
         <ellipse cx="14" cy="15" rx="5" ry="2.5" fill="white" opacity="0.3" transform="rotate(-20 14 15)" />
       )}
-      {/* Details/Spots */}
-      <g opacity="0.3">
-        {type === 'JAGA' && <><circle cx="12" cy="18" r="1" fill="black"/><circle cx="28" cy="26" r="1" fill="black"/></>}
-        {type === 'SATO' && <><line x1="12" y1="18" x2="28" y2="18" stroke="white" strokeWidth="1"/><line x1="10" y1="23" x2="30" y2="23" stroke="white" strokeWidth="1"/></>}
-        {type === 'NAGA' && <><circle cx="15" cy="15" r="0.8" fill="black"/><circle cx="25" cy="15" r="0.8" fill="black"/><circle cx="20" cy="25" r="0.8" fill="black"/></>}
-      </g>
-
-      {type === 'NAGA' && (
-        <g fill="none" stroke="#AA885B" strokeWidth="0.7" strokeLinecap="round" opacity="0.6">
-          <path d="M14 10 l-3 -1 M27 13 l3 -1 M13 28 l-3 1 M26 30 l3 2" />
-          <path d="M19 7 h1 M24 28 h1 M17 32 h1" />
-        </g>
-      )}
+      <path
+        d={POTATO_MARKINGS[type].path}
+        fill="none"
+        stroke={POTATO_MARKINGS[type].color}
+        strokeWidth={POTATO_MARKINGS[type].width}
+        strokeLinecap="round"
+        opacity="0.65"
+      />
       {/* Keep the face inside the slender nagaimo silhouette. */}
       <g transform={type === 'NAGA' ? 'translate(6 0) scale(0.7 1)' : undefined}>
       {/* Face - The "Cute" part */}
@@ -395,24 +392,12 @@ const PotatoPuzzle: React.FC = () => {
       // Base shape
       const shade = ctx.createLinearGradient(0, 7, 0, 37);
       shade.addColorStop(0, color);
-      shade.addColorStop(1, { JAGA: '#CD985B', SATSUMA: '#95638F', SATO: '#937059', NAGA: '#DDC48C', DIRT: '#70583F' }[type]);
+      shade.addColorStop(1, { JAGA: '#CD985B', SATSUMA: '#91465F', SATO: '#886046', NAGA: '#DDC48C', DIRT: '#70583F' }[type]);
       ctx.fillStyle = shade;
       ctx.shadowColor = 'rgba(91, 65, 44, 0.18)';
       ctx.shadowBlur = 3;
       ctx.shadowOffsetY = 2;
-      const body = new Path2D();
-      if (type === 'JAGA') {
-        body.ellipse(20, 22, 16, 14, 0, 0, Math.PI * 2);
-      } else if (type === 'SATSUMA') {
-        body.ellipse(20, 20, 18, 11, -Math.PI / 12, 0, Math.PI * 2);
-      } else if (type === 'SATO') {
-        body.arc(20, 22, 13, 0, Math.PI * 2);
-      } else if (type === 'NAGA') {
-        body.addPath(new Path2D(NAGA_BODY));
-      } else if (type === 'DIRT') {
-        // Dirt block looks like a cracked square
-        body.roundRect(4, 4, 32, 32, 4);
-      }
+      const body = new Path2D(POTATO_BODIES[type]);
       ctx.fill(body);
       ctx.shadowColor = 'transparent';
       ctx.lineWidth = 0.8;
@@ -427,38 +412,18 @@ const PotatoPuzzle: React.FC = () => {
       ctx.fill();
       ctx.restore();
 
+      const markings = POTATO_MARKINGS[type];
+      ctx.strokeStyle = markings.color;
+      ctx.lineWidth = markings.width;
+      ctx.lineCap = 'round';
+      ctx.save();
+      ctx.globalAlpha *= 0.65;
+      ctx.stroke(new Path2D(markings.path));
+      ctx.restore();
+
       if (type === 'DIRT') {
-        // Add some texture to dirt
-        ctx.strokeStyle = 'rgba(0,0,0,0.3)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(10, 10); ctx.lineTo(15, 15);
-        ctx.moveTo(30, 10); ctx.lineTo(25, 15);
-        ctx.moveTo(10, 30); ctx.lineTo(20, 25);
-        ctx.stroke();
         ctx.restore();
         return;
-      }
-
-      // Details
-      ctx.fillStyle = 'rgba(0,0,0,0.15)';
-      if (type === 'JAGA') {
-        ctx.beginPath(); ctx.arc(12, 18, 1, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(28, 26, 1, 0, Math.PI*2); ctx.fill();
-      } else if (type === 'SATO') {
-        ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-        ctx.lineWidth = 1;
-        for(let i=0; i<2; i++) {
-          ctx.beginPath();
-          ctx.moveTo(12, 18 + i*5);
-          ctx.lineTo(28, 18 + i*5);
-          ctx.stroke();
-        }
-      } else if (type === 'NAGA') {
-        ctx.strokeStyle = 'rgba(140, 103, 61, 0.6)';
-        ctx.lineWidth = 0.7;
-        ctx.lineCap = 'round';
-        ctx.stroke(new Path2D('M14 10 l-3 -1 M27 13 l3 -1 M13 28 l-3 1 M26 30 l3 2 M19 7 h1 M24 28 h1 M17 32 h1'));
       }
 
       ctx.save();
