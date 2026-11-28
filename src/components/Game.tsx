@@ -567,16 +567,16 @@ const PotatoPuzzle: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col items-center min-h-screen bg-[#fff9f0] font-sans p-1 sm:p-4 overflow-y-auto relative">
+    <div className="game-shell flex flex-col items-center bg-[#fff9f0] font-sans relative">
       {/* Decorative Bubbles */}
       <div className="absolute top-10 left-10 w-20 h-20 bg-pink-100 rounded-full opacity-50 blur-xl animate-pulse" />
       <div className="absolute bottom-20 right-10 w-32 h-32 bg-amber-100 rounded-full opacity-50 blur-2xl animate-pulse" />
       <div className="absolute top-1/2 left-1/4 w-16 h-16 bg-blue-100 rounded-full opacity-30 blur-xl" />
 
-      <div className="flex flex-col gap-2 sm:gap-4 items-center w-full max-w-4xl justify-center relative z-10 py-4">
+      <div className="game-stage relative z-10">
         
         {/* Header Info - Always visible */}
-        <div className="flex w-full max-w-[320px] gap-2 mb-1 items-center">
+        <div className="game-header flex w-full max-w-[320px] gap-2 items-center">
           <div className="bg-white/80 backdrop-blur px-3 py-2 rounded-2xl shadow-sm border-2 border-pink-100 flex-1 flex items-center justify-between">
             <span className="text-[10px] font-black text-pink-300 uppercase tracking-widest">つぎ</span>
             <div className="flex gap-1">
@@ -601,12 +601,12 @@ const PotatoPuzzle: React.FC = () => {
         </div>
 
         {/* Main Game Board */}
-        <div className="relative flex-shrink min-h-0">
+        <div className="game-board relative">
           <canvas
             ref={canvasRef}
             width={CANVAS_WIDTH}
             height={CANVAS_HEIGHT}
-            className="rounded-[2rem] shadow-2xl border-8 border-white bg-white/80 backdrop-blur max-h-[60vh] sm:max-h-none w-auto aspect-[6/12]"
+            className="game-canvas rounded-[2rem] shadow-2xl border-8 border-white bg-white/80 backdrop-blur"
           />
           
           {gameState === 'START' && (
@@ -638,44 +638,28 @@ const PotatoPuzzle: React.FC = () => {
             </div>
           )}
         </div>
-      </div>
-
-      {/* Controls - Always visible and centered below canvas */}
-      {gameState === 'PLAYING' && (
-        <div className="mt-4 grid grid-cols-3 gap-3 w-full max-w-[300px] mb-2 relative z-20">
-          <div />
-          <button 
-            aria-label="まわす"
-            onClick={rotate}
-            className="h-16 bg-white rounded-2xl shadow-[0_4px_0_#eee] border-2 border-pink-100 flex items-center justify-center active:translate-y-1 active:shadow-none transition-all"
-          >
-            <span className="text-3xl text-pink-400">↻</span>
-          </button>
-          <div />
-          
-          <button 
-            aria-label="ひだり"
-            onClick={moveLeft}
-            className="h-16 bg-white rounded-2xl shadow-[0_4px_0_#eee] border-2 border-pink-100 flex items-center justify-center active:translate-y-1 active:shadow-none transition-all"
-          >
-            <span className="text-3xl text-pink-400">←</span>
-          </button>
-          <button 
-            aria-label="おとす"
-            onClick={drop}
-            className="h-16 bg-white rounded-2xl shadow-[0_4px_0_#eee] border-2 border-pink-100 flex items-center justify-center active:translate-y-1 active:shadow-none transition-all"
-          >
-            <span className="text-3xl text-pink-400">↓</span>
-          </button>
-          <button 
-            aria-label="みぎ"
-            onClick={moveRight}
-            className="h-16 bg-white rounded-2xl shadow-[0_4px_0_#eee] border-2 border-pink-100 flex items-center justify-center active:translate-y-1 active:shadow-none transition-all"
-          >
-            <span className="text-3xl text-pink-400">→</span>
-          </button>
+        {/* Keep the control row reserved during clearing and on the start screen. */}
+        <div className="game-controls" role="group" aria-label="ゲームのそうさ">
+          {[
+            { label: 'ひだり', icon: '←', action: moveLeft },
+            { label: 'まわす', icon: '↻', action: rotate },
+            { label: 'おとす', icon: '↓', action: drop },
+            { label: 'みぎ', icon: '→', action: moveRight },
+          ].map(({ label, icon, action }) => (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              onClick={action}
+              disabled={gameState !== 'PLAYING'}
+              className="game-control bg-white rounded-2xl shadow-[0_4px_0_#eee] border-2 border-pink-100 flex flex-col items-center justify-center active:translate-y-1 active:shadow-none disabled:opacity-40"
+            >
+              <span aria-hidden="true" className="text-3xl leading-none text-pink-400">{icon}</span>
+              <span aria-hidden="true" className="text-[10px] font-bold text-stone-500">{label}</span>
+            </button>
+          ))}
         </div>
-      )}
+      </div>
 
       <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl px-2">
         {/* Encyclopedia - Always visible at bottom */}
