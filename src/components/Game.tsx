@@ -627,40 +627,39 @@ const PotatoPuzzle: React.FC = () => {
         <header className="game-header">
           <div className="game-brand">
             <span><Sprout size={15} aria-hidden="true" /> いもいも</span>
+          </div>
+          <div className="game-stats">
+            <div className="stat-card">
+              <span className="stat-label">つぎ</span>
+              <div className="stat-content next-pieces">
+                <PotatoIcon type={nextPiece.type2} size={26} />
+                <PotatoIcon type={nextPiece.type1} size={26} />
+              </div>
+            </div>
+            <div className="stat-card">
+              <span className="stat-label">とくてん</span>
+              <span key={score} className={`stat-content score-value${score >= 100000 ? ' score-value-compact' : ''}`}>{score}</span>
+            </div>
             <button
               ref={pauseButtonRef}
               type="button"
-              className="pause-button"
+              className="pause-button pause-button-compact"
               disabled={gameState === 'START' || gameState === 'GAMEOVER'}
               aria-label={isPaused ? '再開' : '一時停止'}
+              title={isPaused ? '再開' : '一時停止'}
               onClick={() => isPaused ? resumeGame() : setIsPaused(true)}
             >
-              {isPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
-              {isPaused ? '再開' : '一時停止'}
+              {isPaused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
             </button>
-          </div>
-          <div className="game-stats">
-          <div className="stat-card">
-            <span className="stat-label">つぎ</span>
-            <div className="flex gap-1">
-              <PotatoIcon type={nextPiece.type2} size={24} />
-              <PotatoIcon type={nextPiece.type1} size={24} />
-            </div>
-          </div>
-
-          {/* Sound Toggle Button */}
-          <button
-            onClick={toggleMute}
-            className="sound-button"
-            aria-label={isMuted ? "Unmute" : "Mute"}
-          >
-            {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-          </button>
-
-          <div className="stat-card">
-            <span className="stat-label">とくてん</span>
-            <span key={score} className="score-value">{score}</span>
-          </div>
+            <button
+              type="button"
+              onClick={toggleMute}
+              className="sound-button"
+              aria-label={isMuted ? 'Unmute' : 'Mute'}
+              title={isMuted ? '音を出す' : '音を消す'}
+            >
+              {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+            </button>
           </div>
         </header>
 
@@ -694,14 +693,16 @@ const PotatoPuzzle: React.FC = () => {
             <section className="game-overlay pause-overlay" aria-labelledby="pause-title">
               <Pause size={28} className="finish-trophy" aria-hidden="true" />
               <h2 id="pause-title" className="finish-title">ひとやすみ</h2>
-              <p className="pause-copy">ホームへ戻ると<br />ゲームは終了します。</p>
               <div className="pause-actions">
                 <button type="button" onClick={resumeGame} className="start-button" autoFocus>
                   <Play size={16} fill="currentColor" aria-hidden="true" /> つづける
                 </button>
-                <button type="button" onClick={returnHome} className="home-button">
-                  <House size={14} aria-hidden="true" /> ホームへ戻る
-                </button>
+                <div className="pause-home">
+                  <button type="button" onClick={returnHome} className="home-button" aria-describedby="home-return-note">
+                    <House size={14} aria-hidden="true" /> ホームへ戻る
+                  </button>
+                  <p id="home-return-note" className="pause-copy home-return-note">ホームへ戻ると<br />ゲームは終了します。</p>
+                </div>
               </div>
             </section>
           )}
