@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { soundManager } from '../services/soundService';
-import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy } from 'lucide-react';
+import { Volume2, VolumeX, Sprout, ArrowLeft, ArrowRight, ArrowDown, RotateCw, Play, Pause, Trophy, House } from 'lucide-react';
 
 type PotatoType = 'JAGA' | 'SATSUMA' | 'SATO' | 'NAGA' | 'DIRT';
 
@@ -98,6 +98,7 @@ const PotatoIcon: React.FC<{ type: PotatoType; size?: number }> = ({ type, size 
 const PotatoPuzzle: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pauseButtonRef = useRef<HTMLButtonElement>(null);
+  const startButtonRef = useRef<HTMLButtonElement>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [gameState, setGameState] = useState<'START' | 'PLAYING' | 'CLEARING' | 'DROPPING' | 'GAMEOVER'>('START');
   const [score, setScore] = useState(0);
@@ -125,7 +126,8 @@ const PotatoPuzzle: React.FC = () => {
     };
   }
 
-  const initGame = () => {
+  const resetGame = () => {
+    currentPieceRef.current = null;
     gridRef.current = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
     setScore(0);
     frameCountRef.current = 0;
@@ -133,6 +135,10 @@ const PotatoPuzzle: React.FC = () => {
     dropIntervalRef.current = 60;
     totalFramesRef.current = 0;
     dirtFramesRef.current = 0;
+  };
+
+  const initGame = () => {
+    resetGame();
     spawnPiece();
   };
 
@@ -594,6 +600,17 @@ const PotatoPuzzle: React.FC = () => {
     setGameState('PLAYING');
   };
 
+  const returnHome = () => {
+    resetGame();
+    setNextPiece(generateRandomPiece());
+    setIsPaused(false);
+    setGameState('START');
+  };
+
+  useEffect(() => {
+    if (gameState === 'START') startButtonRef.current?.focus({ preventScroll: true });
+  }, [gameState]);
+
   const resumeGame = () => {
     setIsPaused(false);
     pauseButtonRef.current?.focus();
@@ -666,7 +683,7 @@ const PotatoPuzzle: React.FC = () => {
               </div>
               <h1 className="welcome-title">いもいも</h1>
               <p className="welcome-copy">ころころ、つなげて。<br />4つそろうと、うれしいね。</p>
-              <button onClick={handleStart} className="start-button">
+              <button ref={startButtonRef} onClick={handleStart} className="start-button">
                 <Play size={16} fill="currentColor" aria-hidden="true" /> スタート！
               </button>
               <span className="welcome-footnote">のんびり、ひとやすみ。</span>
@@ -677,10 +694,15 @@ const PotatoPuzzle: React.FC = () => {
             <section className="game-overlay pause-overlay" aria-labelledby="pause-title">
               <Pause size={28} className="finish-trophy" aria-hidden="true" />
               <h2 id="pause-title" className="finish-title">ひとやすみ</h2>
-              <p className="pause-copy">準備ができたら、<br />つづけよう。</p>
-              <button type="button" onClick={resumeGame} className="start-button" autoFocus>
-                <Play size={16} fill="currentColor" aria-hidden="true" /> つづける
-              </button>
+              <p className="pause-copy">ホームへ戻ると<br />ゲームは終了します。</p>
+              <div className="pause-actions">
+                <button type="button" onClick={resumeGame} className="start-button" autoFocus>
+                  <Play size={16} fill="currentColor" aria-hidden="true" /> つづける
+                </button>
+                <button type="button" onClick={returnHome} className="home-button">
+                  <House size={14} aria-hidden="true" /> ホームへ戻る
+                </button>
+              </div>
             </section>
           )}
 
